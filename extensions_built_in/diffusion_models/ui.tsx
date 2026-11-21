@@ -2235,6 +2235,61 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
     additionalSections: ["model.layer_offloading", "model.low_vram", "model.sample_staged_offloading"],
   },
   {
+    name: "moss_image:heal",
+    label: "MOSS-Image-Heal",
+    generateNameOverride: "MOSS-Image-Heal",
+    group: "image",
+    modelNotes: (
+      <div className="space-y-2">
+        <p>
+          使用 Heal 的独立 DiT 权重，复用 MOSS-Image Base 的分词器、Qwen3.5-9B
+          文本编码器和现有 FLUX.2 VAE，无需额外训练适配器。
+        </p>
+        <p>
+          优先复用模型目录下的 moss_image_heal_bf16.safetensors、
+          moss_image_heal_fp16.safetensors 或 moss_image_heal_int8_convrot.safetensors。
+          缺失的 Heal 权重和分词器等小文件下载到训练器根目录下的 models，不写入只读模型盘。
+        </p>
+        <p>
+          支持采样分阶段装卸，默认关闭。开启后依次完成文本编码、去噪和 VAE 解码，
+          每个阶段仅装载所需组件。
+        </p>
+      </div>
+    ),
+    defaults: {
+      "config.process[0].model.name_or_path": [
+        "KBlueLeaf/MOSS-Image-heal",
+        defaultNameOrPath,
+      ],
+      "config.process[0].model.quantize": [true, false],
+      "config.process[0].model.qtype": ["convrot8", "qfloat8"],
+      "config.process[0].model.quantize_te": [true, false],
+      "config.process[0].model.qtype_te": ["convrot8", "qfloat8"],
+      "config.process[0].model.low_vram": [true, false],
+      "config.process[0].sample.sampler": ["flowmatch", "flowmatch"],
+      "config.process[0].train.noise_scheduler": ["flowmatch", "flowmatch"],
+      "config.process[0].sample.width": [1024, 1024],
+      "config.process[0].sample.height": [1024, 1024],
+      "config.process[0].sample.guidance_scale": [3, 4],
+      "config.process[0].sample.sample_steps": [16, 25],
+      "config.process[0].train.timestep_type": ["shift", "sigmoid"],
+      "config.process[0].model.model_kwargs": [
+        {
+          tokenizer_name_or_path: "OpenMOSS-Team/MOSS-Image-Base",
+          sample_shift: 5,
+          uncond_skip_layers: [22],
+        },
+        {},
+      ],
+      "config.process[0].network.network_kwargs.ignore_if_contains": [
+        ["layers.22."],
+        [],
+      ],
+    },
+    disableSections: ["network.conv"],
+    additionalSections: ["model.layer_offloading", "model.low_vram", "model.sample_staged_offloading"],
+  },
+  {
     name: "moss_image:edit",
     label: "MOSS-Image SFT [编辑训练]",
     generateNameOverride: "MOSS-Image SFT Edit",
