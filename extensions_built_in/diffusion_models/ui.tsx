@@ -2446,6 +2446,49 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
     hasMultiLinePrompts: true,
   },
   {
+    name: "sensenova_u16",
+    label: "SenseNova-U1.6-8B-MoT",
+    group: "image",
+    defaults: {
+      // default updates when [selected, unselected] in the UI
+      // the Comfy-Org repack (local copies in the comfy models folder win);
+      // a single-file .safetensors (fine-tune) loads as named
+      "config.process[0].model.name_or_path": [
+        "Comfy-Org/SenseNova-U1",
+        defaultNameOrPath,
+      ],
+      // convrot8 attaches the repack's int8 convrot file as-is (both halves)
+      "config.process[0].model.quantize": [true, false],
+      "config.process[0].model.qtype": ["convrot8", "qfloat8"],
+      "config.process[0].model.quantize_te": [true, false],
+      "config.process[0].model.qtype_te": ["convrot8", "qfloat8"],
+      "config.process[0].model.low_vram": [true, false],
+      "config.process[0].sample.sampler": ["flowmatch", "flowmatch"],
+      "config.process[0].train.noise_scheduler": ["flowmatch", "flowmatch"],
+      "config.process[0].sample.width": [1024, 1024],
+      "config.process[0].sample.height": [1024, 1024],
+      // vendor defaults: CFG 4, 50 steps, shift 3
+      "config.process[0].sample.guidance_scale": [4, 4],
+      "config.process[0].sample.sample_steps": [50, 25],
+      // sigmoid = the vendor's training sampler (logit-normal 0 / 1, no shift);
+      // the model already weights its loss like the vendor (1 / sigma^2), so
+      // "weighted" would multiply its own loss weights on top
+      "config.process[0].train.timestep_type": ["sigmoid", "sigmoid"],
+      // prompts cache as token ids; the prefix weights stay loaded either way
+      "config.process[0].train.unload_text_encoder": [false, false],
+    },
+    disableSections: ["network.conv", "train.unload_text_encoder"],
+    // one model: it edits when the dataset has control paths, and is plain
+    // text to image when it does not
+    additionalSections: [
+      "datasets.multi_control_paths",
+      "sample.multi_ctrl_imgs",
+      "model.layer_offloading",
+      "model.low_vram",
+    ],
+    hasMultiLinePrompts: true,
+  },
+  {
     name: "flux2_klein_4b",
     label: "FLUX.2-klein-base-4B",
     group: "image",
@@ -2651,6 +2694,50 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
     ],
     hasMultiLinePrompts: true,
     gateUrl: "https://huggingface.co/ideogram-ai/ideogram-4-fp8",
+  },
+  {
+    name: "ideogram4.6",
+    label: "Ideogram 4.6",
+    group: "experimental",
+    defaults: {
+      "config.process[0].model.name_or_path": [
+        "ideogram-ai/Ideogram-4.6-dev",
+        defaultNameOrPath,
+      ],
+      "config.process[0].model.quantize": [true, false],
+      "config.process[0].model.qtype": ["convrot8", "qfloat8"],
+      "config.process[0].model.quantize_te": [true, false],
+      "config.process[0].model.qtype_te": ["convrot8", "qfloat8"],
+      "config.process[0].model.assistant_lora_path": [
+        "ostris/ideogram_4_training_adapter/ideogram46_training_adapter_v1.safetensors",
+        undefined,
+      ],
+      "config.process[0].train.timestep_type": ["linear", "sigmoid"],
+      "config.process[0].network.conv": [undefined, 16],
+      "config.process[0].network.conv_alpha": [undefined, 16],
+      "config.process[0].model.low_vram": [true, false],
+      "config.process[0].sample": [
+        defaultIdeogramSamplesConfig,
+        defaultSampleConfig,
+      ],
+      // CFG-free 12-step distill
+      "config.process[0].sample.guidance_scale": [1.0, 4.0],
+      "config.process[0].sample.sample_steps": [12, 25],
+    },
+    disableSections: ["network.conv"],
+    // one model: it edits when the dataset has control paths, and is plain
+    // text to image when it does not
+    additionalSections: [
+      "datasets.multi_control_paths",
+      "sample.multi_ctrl_imgs",
+      "model.low_vram",
+      "model.layer_offloading",
+      "ideogram_4_prompt",
+      // training adapter: live on the DiT while training, off while sampling
+      "model.assistant_lora_path",
+    ],
+    hasMultiLinePrompts: true,
+    gateUrl: "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev",
   },
   {
     name: "prx_pixel",
