@@ -393,6 +393,11 @@ def test_comfy_weight_models_use_repo_default_to_resolve_configured_models_path(
         "black-forest-labs/flux-3-image-klein-base",
         "OpenMOSS-Team/MOSS-Image-SFT",
         "OpenMOSS-Team/MOSS-Image-Base",
+        "KBlueLeaf/MOSS-Image-heal",
+        "ideogram-ai/Ideogram-4.6-dev",
+        "ostris/ideogram_4_training_adapter/ideogram46_training_adapter_v1.safetensors",
+        "Comfy-Org/SenseNova-U1",
+        "Comfy-Org/Qwen3.5/text_encoders/qwen3.5_9b_int8_convrot.safetensors",
     }
 
     minimax = _read("extensions_built_in/diffusion_models/minimax_h3/minimax_h3.py")
@@ -446,7 +451,8 @@ def test_caption_and_runtime_component_defaults_are_local():
     # These models keep repo selectors so their loaders can reuse Comfy weights
     # while caching only configs/tokenizers under the toolkit's models folder.
     comfy_selectors = {"black-forest-labs/flux-3-image-klein-base", "Comfy-Org/Fibo-2.0",
-                       "OpenMOSS-Team/MOSS-Image-SFT", "OpenMOSS-Team/MOSS-Image-Base"}
+                       "OpenMOSS-Team/MOSS-Image-SFT", "OpenMOSS-Team/MOSS-Image-Base",
+                       "ideogram-ai/Ideogram-4.6-dev"}
     assert all(path.startswith("./models/") or path in comfy_selectors
                for path in registry_paths)
 
@@ -803,9 +809,9 @@ def test_flux3_catalog_tracks_current_loader_filenames():
 
 def test_moss_catalog_keeps_weights_and_small_assets_in_loader_locations():
     entries = {item["id"]: item for item in _catalog()["models"] if item["id"].startswith("moss-image-")}
-    assert len(entries) == 8
+    assert len(entries) == 9
     assert {item["family"] for item in entries.values()} == {"MOSS-Image"}
-    for name in ("sft", "base", "text-encoder", "vae"):
+    for name in ("sft", "base", "heal", "text-encoder", "vae"):
         assert entries["moss-image-" + name]["root"] == "configured_models"
     assert entries["moss-image-vae"]["path"] == "vae/flux2-vae.safetensors"
     for variant in ("sft", "base"):
@@ -856,7 +862,7 @@ def test_moss_scan_accepts_current_and_legacy_names_and_groups_assets(tmp_path, 
     from manager.models import scan_models
 
     entries = {item["id"]: item for item in _catalog()["models"] if item["id"].startswith("moss-image-")}
-    assert len(entries) == 8
+    assert len(entries) == 9
     external = tmp_path / "comfy/models"
     monkeypatch.setenv("MODELS_PATH", str(external))
     for entry in entries.values():
@@ -867,6 +873,7 @@ def test_moss_scan_accepts_current_and_legacy_names_and_groups_assets(tmp_path, 
                 path.write_text("{}", encoding="utf-8")
     for relative in ("diffusion_models/moss_image_base_int8_convrot.safetensors",
                      "diffusion_models/moss_image_sft_int8_convrot.safetensors",
+                     "diffusion_models/moss_image_heal_int8_convrot.safetensors",
                      "text_encoders/qwen3.5_9b_int8_convrot.safetensors", "vae/flux2-vae.safetensors"):
         path = external / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -882,7 +889,7 @@ def test_moss_scan_accepts_current_and_legacy_names_and_groups_assets(tmp_path, 
     selected = [item for item in report["models"] if item["id"] in entries]
     assert all(item["status"] == "ready" for item in selected)
     positions = [report["models"].index(item) for item in selected]
-    assert positions == list(range(positions[0], positions[0] + 8))
+    assert positions == list(range(positions[0], positions[0] + 9))
 
 
 def test_model_scanner_detects_lfs_pointer_as_incomplete(tmp_path):

@@ -18,18 +18,8 @@ GENERIC = {"modality": "image", "model": {}, "sample": dict(IMG)}
 # needs_control_image: the arch requires ctrl_img (edit / i2v models)
 # size_locked: only the default resolution is valid
 ARCH_REGISTRY: Dict[str, dict] = {
-    "zimage": {"modality": "image", "model": {"name_or_path": "./models/Z-Image-Turbo"}, "sample": {**IMG, "num_inference_steps": 8, "guidance_scale": 1.0}},
-    "zimage_l2p": {"modality": "image", "model": {"name_or_path": "./models/L2P/model-1k-merge.safetensors", "extras_name_or_path": "./models/Z-Image-Turbo", "quantize_te": True}, "sample": {**IMG, "num_inference_steps": 8, "guidance_scale": 1.0}},
-    "qwen_image": {"modality": "image", "model": {"name_or_path": "./models/Qwen-Image", "quantize": True, "quantize_te": True}, "sample": {**IMG, "num_inference_steps": 20}},
-    "qwen_image_edit": {"modality": "image", "model": {"name_or_path": "./models/Qwen-Image-Edit", "quantize": True, "quantize_te": True}, "sample": {**IMG, "num_inference_steps": 20}, "needs_control_image": True},
-    "qwen_image_edit_plus": {"modality": "image", "model": {"name_or_path": "./models/Qwen-Image-Edit-2509", "quantize": True, "quantize_te": True}, "sample": {**IMG, "num_inference_steps": 20}, "needs_control_image": True},
-    "krea2": {"modality": "image", "model": {"name_or_path": "./models/Krea-2-Turbo", "quantize": True, "quantize_te": True}, "sample": {**IMG, "num_inference_steps": 8, "guidance_scale": 1.0}},
-    "boogu_image": {"modality": "image", "model": {"name_or_path": "./models/Boogu-Image-0.1-Base", "quantize": True, "quantize_te": True}, "sample": dict(IMG)},
-    "boogu_image_edit": {"modality": "image", "model": {"name_or_path": "./models/Boogu-Image-0.1-Edit", "quantize": True, "quantize_te": True}, "sample": dict(IMG), "needs_control_image": True},
-    "ernie_image": {"modality": "image", "model": {"name_or_path": "./models/ERNIE-Image", "quantize": True, "quantize_te": True}, "sample": dict(IMG)},
-    "mageflow": {"modality": "image", "model": {"name_or_path": "./models/Mage-Flow-Base", "quantize": True, "quantize_te": True}, "sample": dict(IMG)},
-    "mageflow_edit": {"modality": "image", "model": {"name_or_path": "./models/Mage-Flow-Edit-Base", "quantize": True, "quantize_te": True}, "sample": dict(IMG), "needs_control_image": True},
     "ideogram4": {"modality": "image", "model": {"name_or_path": "./models/ideogram-4-fp8", "quantize": True, "quantize_te": True}, "sample": dict(IMG)},
+    "ideogram4.6": {"modality": "image", "model": {"name_or_path": "ideogram-ai/Ideogram-4.6-dev", "quantize": True, "qtype": "convrot8", "quantize_te": True, "qtype_te": "convrot8"}, "sample": {**IMG, "num_inference_steps": 12, "guidance_scale": 1.0}},
     "hidream": {"modality": "image", "model": {"name_or_path": "./models/HiDream-I1-Full", "quantize": True, "quantize_te": True}, "sample": {**IMG, "num_inference_steps": 28, "guidance_scale": 5.0}},
     "hidream_e1": {"modality": "image", "model": {"name_or_path": "./models/HiDream-E1-1", "quantize": True, "quantize_te": True}, "sample": {"width": 768, "height": 768, "num_inference_steps": 28, "guidance_scale": 5.0}, "needs_control_image": True, "size_locked": True},
     "hidream_o1": {"modality": "image", "model": {"name_or_path": "./models/HiDream-O1-Image", "quantize": True, "quantize_te": True}, "sample": {**IMG, "num_inference_steps": 28, "guidance_scale": 5.0}},
