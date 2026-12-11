@@ -5,17 +5,18 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_ROOT = ROOT / "extensions_built_in/diffusion_models"
 
 
-def test_moss_image_registers_custom_components_and_four_model_options():
+def test_moss_image_registers_custom_components_and_five_model_options():
     registry = (MODEL_ROOT / "__init__.py").read_text(encoding="utf-8")
     model = (MODEL_ROOT / "moss_image/moss_image.py").read_text(encoding="utf-8")
     options = (MODEL_ROOT / "ui.tsx").read_text(encoding="utf-8")
     assert "from .moss_image import MossImageModel" in registry
     assert "from .src.transformer import MossImageTransformer" in model
     assert "from .src.pipeline import (" in model
-    for name in ("moss_image", "moss_image:base", "moss_image:edit", "moss_image:base_edit"):
+    for name in ("moss_image", "moss_image:base", "moss_image:heal", "moss_image:edit", "moss_image:base_edit"):
         assert f'name: "{name}"' in options
     assert options.count('"OpenMOSS-Team/MOSS-Image-SFT"') == 2
-    assert options.count('"OpenMOSS-Team/MOSS-Image-Base"') == 2
+    # The Heal preset explicitly reuses Base's tokenizer.
+    assert options.count('"OpenMOSS-Team/MOSS-Image-Base"') == 3
 
 
 def test_moss_image_edit_instructions_are_localized_without_renaming_models():
