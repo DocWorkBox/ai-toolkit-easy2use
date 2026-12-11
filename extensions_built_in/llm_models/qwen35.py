@@ -68,14 +68,19 @@ class Qwen35LLM(Qwen38LLM):
         if extras and extras != self.model_config.name_or_path and not extras.endswith(".safetensors"):
             return extras
         if ckpt is None:
-            return self.base_repo
+            local_base = os.path.join("./models", self.base_repo)
+            return local_base if os.path.isfile(os.path.join(local_base, "config.json")) else self.base_repo
         shape = _text_stack_shape(ckpt)
         if shape not in SIZE_REPOS:
             raise ValueError(
                 f"No Qwen3.5 config for a text stack of hidden size {shape[0]} and {shape[1]} layers "
                 f"({os.path.basename(ckpt)}); set model.extras_name_or_path to the matching HF repo"
             )
-        return SIZE_REPOS[shape]
+        repo_id = SIZE_REPOS[shape]
+        local_dir = os.path.join("./models", repo_id)
+        if os.path.isfile(os.path.join(local_dir, "config.json")):
+            return local_dir
+        return repo_id
 
     @torch.no_grad()
     def encode_images(self, image_list: torch.Tensor, device=None, dtype=None):

@@ -20,6 +20,7 @@ from .src.checkpoints46 import (
     CONVROT_QTYPE,
     QWEN3_VL_8B_REPO,
     Ideogram46TextEncoder,
+    qwen3_vl_8b_source,
     resolve_hub_file,
     text_encoder_source,
     transformer_source,
@@ -116,11 +117,12 @@ class Ideogram46Model(Ideogram4Model):
             te_path, hf_token=HF_TOKEN, status_fn=self.print_and_status_update
         )
         self.print_and_status_update(f"Loading Qwen3-VL text encoder from {te_path}")
-        tokenizer = AutoTokenizer.from_pretrained(QWEN3_VL_8B_REPO, token=HF_TOKEN)
+        qwen_source = qwen3_vl_8b_source()
+        tokenizer = AutoTokenizer.from_pretrained(qwen_source, token=HF_TOKEN)
         text_encoder = Ideogram46TextEncoder.load_model(
             te_path,
             dtype=te_kwargs["dtype"],
-            config_path=QWEN3_VL_8B_REPO,
+            config_path=qwen_source,
             subfolder="",
             qtype=te_kwargs["qtype"],
             quantize_on_load=False,
@@ -177,6 +179,10 @@ class Ideogram46Model(Ideogram4Model):
         distilled model. It is never merged: the weights may be int8."""
         self.print_and_status_update("Loading assistant LoRA")
         lora_path = self.model_config.assistant_lora_path
+        if not os.path.exists(lora_path):
+            local_adapter = os.path.join("./models/loras/training_adapters", os.path.basename(lora_path))
+            if os.path.exists(local_adapter):
+                lora_path = local_adapter
         if not os.path.exists(lora_path):
             # assume it is a hub path
             lora_splits = lora_path.split("/")

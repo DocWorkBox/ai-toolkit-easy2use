@@ -456,14 +456,14 @@ export const captionerTypes: CaptionOption[] = [
     {
         // grounds the captions a dataset already has; a custom path can be any Qwen3.5 / Qwen3.8 trained for it
         name: 'CaptionGrounding',
-        label: 'Caption Grounding',
+        label: '字幕框定位 (Caption Grounding)',
         group: 'image',
         supportsLoras: true,
         noCompile: true,
-        recaptionLabel: 'Ground Again',
+        recaptionLabel: '重新定位框选',
         defaults: {
             'config.process[0].caption.loras': [[], undefined],
-            'config.process[0].caption.model_name_or_path': ['ostris/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', defaultNameOrPath],
+            'config.process[0].caption.model_name_or_path': ['./models/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', defaultNameOrPath],
             'config.process[0].caption.extensions': [extensionsImage, defaultExtensions],
             // a 4.5 GB bf16 file: runs as trained unless a quantization is picked
             'config.process[0].caption.quantize': [false, true],
@@ -473,7 +473,7 @@ export const captionerTypes: CaptionOption[] = [
             'config.process[0].caption.batch_size': [16, undefined],
         },
         name_or_path_options: [
-            { value: 'ostris/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', label: 'Ostris Caption Grounding 2B' },
+            { value: './models/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', label: 'Ostris 字幕框定位 2B (Caption Grounding 2B)' },
         ],
         additionalSections: ['caption.batch_size'],
     },

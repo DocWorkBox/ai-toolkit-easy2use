@@ -210,7 +210,6 @@
     {"id":"anima","label":"Anima","group":"图像","models":["anima-base"]},
     {"id":"boogu_image","label":"Boogu Image","group":"图像","models":["boogu-base"]},
     {"id":"boogu_image_edit","label":"Boogu Image Edit","group":"指令编辑","models":["boogu-edit"]},
-    {"id":"caption/CaptionGrounding","label":"Caption Grounding","group":"打标模型","models":["caption-grounding-2b"]},
     {"id":"chroma","label":"Chroma","group":"图像","models":["chroma1-base"]},
     {"id":"ernie_image","label":"ERNIE-Image","group":"图像","models":["ernie-image"]},
     {"id":"minimax_h3_vsa","label":"FastH3 8-Step V2","group":"视频","models":["fasth3-v2-training-adapter","fasth3-v2-transformer","minimax-h3-text-encoder","minimax-h3-video-vae","minimax-h3-audio-vae","minimax-h3-tokenizer","minimax-h3-processor","minimax-h3-text-encoder-config"]},
@@ -307,6 +306,7 @@
     {"id":"zimage_l2p","label":"Z-Image L2P (pixel space)","group":"图像","models":["l2p","z-image-turbo"]},
     {"id":"zimage:turbo","label":"Z-Image Turbo (w/ Training Adapter)","group":"图像","models":["z-image-turbo","zimage-turbo-adapter"]},
     {"id":"zeta_chroma","label":"Zeta Chroma","group":"实验","models":["zeta-chroma","z-image-turbo"]},
+    {"id":"caption/CaptionGrounding","label":"字幕框定位 (Caption Grounding)","group":"打标模型","models":["caption-grounding-2b"]},
     {"id":"caption/RemoteAPICaptioner","label":"自定义 API","group":"打标模型","models":[],"remote":true}
   ]
 }

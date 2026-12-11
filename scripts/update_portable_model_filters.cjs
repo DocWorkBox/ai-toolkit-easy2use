@@ -81,7 +81,6 @@ for (const o of options(path.join(root,'ui/src/helpers/captionOptions.ts'), 'cap
       'Comfy-Org/Qwen3.5/text_encoders/qwen3.5_9b_bf16.safetensors': ['qwen35-9b-bf16'],
       'Comfy-Org/Qwen3.5/text_encoders/qwen3.5_4b_bf16.safetensors': ['qwen35-4b-bf16'],
       'Comfy-Org/Qwen3.5/text_encoders/qwen3.5_2b_bf16.safetensors': ['qwen35-2b-bf16'],
-      'ostris/caption_grounding_2B/ostris_caption_grounding_2B.safetensors': ['caption-grounding-2b'],
     };
     if (!matches.length && repoAliases[v.value]) matches = repoAliases[v.value];
     if (!matches.length && !remote) throw Error('Missing weight entry: ' + id + ' ' + v.value);

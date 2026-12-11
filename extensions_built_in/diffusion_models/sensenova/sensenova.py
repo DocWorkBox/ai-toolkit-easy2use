@@ -158,9 +158,15 @@ class SenseNovaModel(BaseModel):
         prefix_encoder.eval().requires_grad_(False)
         flush()
 
+        local_tokenizer_dir = os.path.join("./models", VENDOR_REPO)
+        tokenizer_source = (
+            local_tokenizer_dir
+            if os.path.isfile(os.path.join(local_tokenizer_dir, "tokenizer_config.json"))
+            else VENDOR_REPO
+        )
         tokenizer = OstrisModelMixin._local_first(
             Qwen2Tokenizer.from_pretrained,
-            VENDOR_REPO,
+            tokenizer_source,
             validate=OstrisModelMixin._tokenizer_complete,
         )
 

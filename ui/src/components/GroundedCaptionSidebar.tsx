@@ -146,7 +146,7 @@ export default function GroundedCaptionSidebar({
     <div className="flex flex-col gap-4 text-sm">
       {/* Header — stays pinned while the form scrolls */}
       <div className="sticky -top-3 z-20 -mx-3 -mt-3 px-3 pt-3 pb-2 bg-gray-950/95 backdrop-blur border-b border-gray-800 flex items-center gap-2">
-        <span className="text-xs font-semibold text-gray-200">Grounded Caption</span>
+        <span className="text-xs font-semibold text-gray-200">字幕框选定位</span>
         {isDirty && (
           <span
             className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_6px] shadow-blue-500/60"
@@ -273,7 +273,7 @@ export default function GroundedCaptionSidebar({
               title="Delete this caption's boxes file and go back to the plain caption"
               className="flex items-center gap-1 text-[11px] text-gray-500 hover:text-rose-400 transition-colors"
             >
-              <Trash2 className="w-3 h-3" /> Reset grounding
+              <Trash2 className="w-3 h-3" /> 重置定位框
             </button>
           )}
         </div>

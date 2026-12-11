@@ -657,14 +657,14 @@ const CaptionSimpleJob: React.FC<Props> = ({ jobConfig, setJobConfig, gpuIDs, se
             {additionalSections.includes('caption.caption_grounding') && (
               <>
                 <Checkbox
-                  label="Caption Grounding"
+                  label="字幕框定位 (Caption Grounding)"
                   docKey="config.process[0].caption.caption_grounding"
                   checked={jobConfig.config.process[0].caption.caption_grounding || false}
                   onChange={value => setJobConfig(value, 'config.process[0].caption.caption_grounding')}
                 />
                 {jobConfig.config.process[0].caption.caption_grounding && (
                   <Checkbox
-                    label="Use Existing Caption"
+                    label="使用已有字幕"
                     docKey="config.process[0].caption.use_existing_caption"
                     checked={jobConfig.config.process[0].caption.use_existing_caption || false}
                     onChange={value => setJobConfig(value, 'config.process[0].caption.use_existing_caption')}

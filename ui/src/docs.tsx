@@ -587,17 +587,15 @@ const docs: { [key: string]: ConfigDoc } = {
     ),
   },
   'config.process[0].caption.caption_grounding': {
-    title: 'Caption Grounding',
+    title: '字幕框定位 (Caption Grounding)',
     description: (
       <>
-        Also records where the things named in the caption are in the image. After the caption is written, the model
-        is asked a second time about the same image, with the caption&apos;s words numbered, and answers with a word
-        range and a bounding box for each object or person the caption names.
+        在生成字幕的同时，记录字幕中提到的物体或人物在图像中的具体位置。生成字幕后，模型会对同一张图片进行第二次推理，将字幕中的词按序号标注，并返回每个物体或人物对应的词范围与边界框。
         <br />
         <br />
-        The caption file stays the plain caption. The boxes go in a second file next to it, named after the caption
-        file: <code>img01.txt</code> gets <code>img01.boxes.txt</code>, <code>img01.caption</code> gets{' '}
-        <code>img01.boxes.caption</code>. It has one line per located part of the caption:
+        原字幕文件仍保持纯文本不变。边界框坐标会保存在同目录下的第二个文件中，命名基于字幕文件：例如{' '}
+        <code>img01.txt</code> 对应 <code>img01.boxes.txt</code>，<code>img01.caption</code> 对应{' '}
+        <code>img01.boxes.caption</code>。每行对应字幕中一个定位到的片段：
         <br />
         <br />
         <code>[1, 2], [410, 80, 620, 260]</code>
@@ -605,52 +603,41 @@ const docs: { [key: string]: ConfigDoc } = {
         <code>[5, 6], [50, 600, 480, 980], [520, 610, 940, 990]</code>
         <br />
         <br />
-        Each line starts with a word range <code>[first, last]</code>: positions of the caption&apos;s words, split on
-        spaces, counted from 0, both included (<code>[1, 2]</code> is &quot;blue bird&quot;). The lists after it are
-        boxes <code>[x1, y1, x2, y2]</code> on a 0 to 1000 scale from the top left of the image. A range that names
-        several things, like &quot;two people&quot;, has one box per thing. Scenery and anything that cannot be
-        located is left out. A list of six or more numbers is a polygon{' '}
-        <code>[x1, y1, x2, y2, x3, y3, ...]</code>: the captioner writes boxes only, polygons are drawn by hand in the
-        dataset viewer.
+        每行以词范围 <code>[first, last]</code> 开头：按空格分词并从 0 开始编号，首尾均包含（例如{' '}
+        <code>[1, 2]</code> 表示“blue bird”）。后面的列表为边界框 <code>[x1, y1, x2, y2]</code>，以图像左上角为原点、按 0 到 1000 归一化。若一个词范围指代多个对象（如“two people”），会为每个对象分别生成一个边界框；背景风景或无法定位的内容则忽略。6 个及以上数值的列表表示多边形{' '}
+        <code>[x1, y1, x2, y2, x3, y3, ...]</code>：打标器仅输出矩形框，多边形可在数据集查看器中手动绘制。
         <br />
         <br />
-        Images only: a video gets no boxes file. The second pass roughly doubles the time per image. Caption LoRAs and Thinking stay active during it; the system prompt is not used for it.
+        仅支持图片：视频不会生成 boxes 文件。二次定位推理会使单张图片耗时大约翻倍。在此过程中字幕 LoRA 与思考模式会保持生效，但不会使用系统提示词。
       </>
     ),
   },
   'config.process[0].caption.use_existing_caption': {
-    title: 'Use Existing Caption',
+    title: '使用已有字幕',
     description: (
       <>
-        Grounds the caption a file already has instead of writing a new one. For <code>/data/img01.webp</code> and
-        Caption Extension <code>txt</code>, the text of <code>/data/img01.txt</code> is used as the caption, the
-        caption prompt is skipped, and only the grounding pass runs. The caption file is left as it is and the boxes
-        are saved next to it as <code>/data/img01.boxes.txt</code>.
+        直接对文件已有的字幕进行定位框选，而不再重新生成字幕。例如对于 <code>/data/img01.webp</code> 且字幕扩展名为{' '}
+        <code>txt</code> 时，将直接读取 <code>/data/img01.txt</code> 的内容作为字幕，跳过字幕生成步骤，仅执行定位框选。原字幕文件保持不变，边界框会保存为同目录下的{' '}
+        <code>/data/img01.boxes.txt</code>。
         <br />
         <br />
-        Without Recaption, an image that already has a boxes file is skipped, so a run only grounds the ones that are
-        not grounded yet. With Recaption, every image is grounded again from its existing caption. A file with no
-        caption, or an empty one, gets a new caption written and grounded as usual.
+        未勾选“重新打标”时，已存在 boxes 文件的图片会被跳过，仅处理尚未定位的图片；勾选“重新打标”后，所有图片都会基于已有字幕重新定位并覆盖 boxes 文件。没有字幕或字幕为空的文件，则会按常规流程先生成字幕再进行定位。
       </>
     ),
   },
   'config.process[0].caption.ground_again': {
-    title: 'Ground Again',
+    title: '重新定位框选',
     description: (
       <>
-        Off: an image that already has a boxes file is skipped, so a run only grounds the ones that are not grounded
-        yet. On: every image with a caption is grounded again and its boxes file is replaced.
+        关闭：已存在 boxes 文件的图片会被跳过，仅对尚未定位的图片执行框选。开启：对每张已有字幕的图片重新执行定位并替换其 boxes 文件。
         <br />
         <br />
-        This captioner never writes captions. For <code>/data/img01.webp</code> and Caption Extension{' '}
-        <code>txt</code> it reads the caption in <code>/data/img01.txt</code> and writes{' '}
-        <code>/data/img01.boxes.txt</code> next to it. An image with no caption, or an empty one, is left out.
+        该打标器仅做框选定位，不会生成或修改字幕文本。例如对于 <code>/data/img01.webp</code> 且字幕扩展名为{' '}
+        <code>txt</code> 时，它会读取 <code>/data/img01.txt</code> 并输出 <code>/data/img01.boxes.txt</code>。没有字幕或字幕为空的图片会被跳过。
         <br />
         <br />
-        The model is Ostris Caption Grounding 2B, downloaded to the models folder on first use. It is shown the image
-        at up to 1024 x 1024 pixels and the caption with each word&apos;s position written before it (
-        <code>0:A 1:blue 2:bird</code>), and answers in numbers only. A custom path can be another Qwen3.5 or
-        Qwen3.8 27B model trained the same way; a stock model will not answer in the format this reads.
+        默认模型为 Ostris Caption Grounding 2B（已预置到 <code>models/caption_grounding_2B</code> 目录）。推理时图片最高按 1024 x 1024 分辨率输入，字幕中的每个词前会加上编号（如{' '}
+        <code>0:A 1:blue 2:bird</code>），模型仅输出数字坐标。自定义路径可使用同方式微调的其他 Qwen3.5 或 Qwen3.8 27B 模型；未经过该格式微调的原版模型无法输出可解析的格式。
       </>
     ),
   },
