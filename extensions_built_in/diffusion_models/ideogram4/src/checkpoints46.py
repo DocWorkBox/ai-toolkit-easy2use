@@ -124,16 +124,26 @@ def resolve_hub_file(
 def _is_comfy_dir(name_or_path: str) -> bool:
     if not os.path.isdir(name_or_path):
         return False
-    return any(
+    if any(
         os.path.isdir(os.path.join(name_or_path, sub))
         for sub in ("diffusion_models", "text_encoders", "vae")
-    )
+    ):
+        return True
+    # Also treat a flat directory of Comfy safetensors (without config.json/model_index.json) as Comfy layout
+    if not os.path.isfile(os.path.join(name_or_path, "model_index.json")):
+        return any(f.endswith(".safetensors") for f in os.listdir(name_or_path))
+    return False
 
 
 def _local_comfy_file(repo_rel: str, base_dir: Optional[str] = None) -> Optional[str]:
+    basename = os.path.basename(repo_rel)
     for root in (base_dir, LOCAL_COMFY_DIR):
-        if root:
-            candidate = os.path.join(root, *repo_rel.split("/"))
+        if not root or not os.path.isdir(root):
+            continue
+        for candidate in (
+            os.path.join(root, *repo_rel.split("/")),
+            os.path.join(root, basename),
+        ):
             if os.path.isfile(candidate):
                 return candidate
     return resolve_comfy_candidates([repo_rel], repo_id=COMFY_REPO, local_only=True)
@@ -206,6 +216,12 @@ def transformer_source(
         status_fn=status_fn,
         base_dir=name_or_path if is_comfy_dir else None,
     )
+    if path is None and is_comfy_dir:
+        raise FileNotFoundError(
+            f"No Ideogram 4.6 transformer safetensors found in Comfy directory '{name_or_path}'. "
+            f"Expected one of {COMFY_TRANSFORMER_FILES}. "
+            f"Directory contents: {sorted(os.listdir(name_or_path))}"
+        )
     return path, (DIFFUSERS_REPO if path is None else None)
 
 
