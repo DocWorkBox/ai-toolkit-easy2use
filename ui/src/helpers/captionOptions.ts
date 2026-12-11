@@ -451,7 +451,7 @@ export const captionerTypes: CaptionOption[] = [
         recaptionLabel: 'Ground Again',
         defaults: {
             'config.process[0].caption.loras': [[], undefined],
-            'config.process[0].caption.model_name_or_path': ['ostris/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', defaultNameOrPath],
+            'config.process[0].caption.model_name_or_path': ['/datasets/studio/huggingface/models/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', defaultNameOrPath],
             'config.process[0].caption.extensions': [extensionsImage, defaultExtensions],
             // a 4.5 GB bf16 file: runs as trained unless a quantization is picked
             'config.process[0].caption.quantize': [false, true],
@@ -461,7 +461,7 @@ export const captionerTypes: CaptionOption[] = [
             'config.process[0].caption.batch_size': [16, undefined],
         },
         name_or_path_options: [
-            { value: 'ostris/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', label: 'Ostris Caption Grounding 2B' },
+            { value: '/datasets/studio/huggingface/models/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', label: 'Ostris Caption Grounding 2B' },
         ],
         additionalSections: ['caption.batch_size'],
     },

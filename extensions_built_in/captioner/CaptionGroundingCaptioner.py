@@ -65,6 +65,13 @@ class CaptionGroundingCaptioner(Qwen38Captioner):
         from toolkit.models.v2.resolver import resolve_component_file
 
         name = self.caption_config.model_name_or_path
+        if os.path.isdir(name) and not os.path.isfile(os.path.join(name, "config.json")):
+            safetensors = sorted(
+                f for f in os.listdir(name) if f.endswith(".safetensors")
+            )
+            if len(safetensors) == 1:
+                name = os.path.join(name, safetensors[0])
+                self.caption_config.model_name_or_path = name
         if name.endswith(".safetensors"):
             ckpt = resolve_component_file(name, folder="text_encoders", component="Caption Grounding")
             is_qwen35 = _text_stack_shape(ckpt) in SIZE_REPOS
