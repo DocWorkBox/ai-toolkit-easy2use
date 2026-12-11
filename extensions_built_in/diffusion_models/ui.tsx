@@ -2730,7 +2730,7 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
     group: "experimental",
     defaults: {
       "config.process[0].model.name_or_path": [
-        "ideogram-ai/Ideogram-4.6-dev",
+        "/chenyudata/Other/Ideogram-4.6-dev",
         defaultNameOrPath,
       ],
       "config.process[0].model.quantize": [true, false],
@@ -2738,7 +2738,7 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
       "config.process[0].model.quantize_te": [true, false],
       "config.process[0].model.qtype_te": ["convrot8", "qfloat8"],
       "config.process[0].model.assistant_lora_path": [
-        "ostris/ideogram_4_training_adapter/ideogram46_training_adapter_v1.safetensors",
+        "/poddata/ai-toolkit-models/loras/training_adapters/ideogram46_training_adapter_v1.safetensors",
         undefined,
       ],
       "config.process[0].train.timestep_type": ["linear", "sigmoid"],

@@ -32,7 +32,7 @@ from toolkit.print import print_acc
 from .qwen38 import KIND_IMAGE, KIND_VIDEO, Qwen38LLM
 from .src.qwen38_model import build_sequence_embeds
 
-DEFAULT_CHECKPOINT = "Comfy-Org/Qwen3.5/text_encoders/qwen3.5_9b_int8_convrot.safetensors"
+DEFAULT_CHECKPOINT = "/chenyudata/ComfyUI/models/text_encoders/qwen3.5/qwen3.5_9b_int8_convrot.safetensors"
 
 # (hidden_size, num_hidden_layers) of the text stack -> config / processor repo
 SIZE_REPOS = {

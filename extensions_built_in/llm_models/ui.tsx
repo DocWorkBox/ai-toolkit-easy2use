@@ -84,7 +84,7 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
     defaults: {
       // default updates when [selected, unselected] in the UI
       "config.process[0].model.name_or_path": [
-        "Comfy-Org/Qwen3.5/text_encoders/qwen3.5_9b_int8_convrot.safetensors",
+        "/chenyudata/ComfyUI/models/text_encoders/qwen3.5/qwen3.5_9b_int8_convrot.safetensors",
         defaultNameOrPath,
       ],
       "config.process[0].model.quantize": [true, false],

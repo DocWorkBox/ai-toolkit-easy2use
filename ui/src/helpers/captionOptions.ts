@@ -397,7 +397,7 @@ export const captionerTypes: CaptionOption[] = [
         noCompile: true,
         defaults: {
             'config.process[0].caption.loras': [[], undefined],
-            'config.process[0].caption.model_name_or_path': ['Comfy-Org/Qwen3.5/text_encoders/qwen3.5_9b_int8_convrot.safetensors', defaultNameOrPath],
+            'config.process[0].caption.model_name_or_path': ['/chenyudata/ComfyUI/models/text_encoders/qwen3.5/qwen3.5_9b_int8_convrot.safetensors', defaultNameOrPath],
             'config.process[0].caption.extensions': [[...extensionsVideo, ...extensionsImage], defaultExtensions],
             'config.process[0].caption.caption_prompt': [defaultImageCaptionPrompt, undefined],
             'config.process[0].caption.max_res': [1024, undefined],
@@ -416,11 +416,11 @@ export const captionerTypes: CaptionOption[] = [
             'config.process[0].caption.compile': [false, false],
         },
         name_or_path_options: [
-            { value: 'Comfy-Org/Qwen3.5/text_encoders/qwen3.5_9b_int8_convrot.safetensors', label: 'Qwen3.5 9B (int8 convrot)' },
-            { value: 'Comfy-Org/Qwen3.5/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors', label: 'Qwen3.5 9B (W4A8)' },
-            { value: 'Comfy-Org/Qwen3.5/text_encoders/qwen3.5_9b_bf16.safetensors', label: 'Qwen3.5 9B (bf16)' },
+            { value: '/chenyudata/ComfyUI/models/text_encoders/qwen3.5/qwen3.5_9b_int8_convrot.safetensors', label: 'Qwen3.5 9B (int8 convrot)' },
+            { value: '/chenyudata/ComfyUI/models/text_encoders/qwen3.5/qwen3.5_9b_w4a8_gptq.safetensors', label: 'Qwen3.5 9B (W4A8)' },
+            { value: '/chenyudata/ComfyUI/models/text_encoders/qwen3.5/qwen3.5_9b_bf16.safetensors', label: 'Qwen3.5 9B (bf16)' },
             { value: 'Comfy-Org/Qwen3.5/text_encoders/qwen3.5_4b_bf16.safetensors', label: 'Qwen3.5 4B (bf16)' },
-            { value: 'Comfy-Org/Qwen3.5/text_encoders/qwen3.5_2b_bf16.safetensors', label: 'Qwen3.5 2B (bf16)' },
+            { value: '/chenyudata/ComfyUI/models/text_encoders/stable_audio/qwen3.5_2b_bf16.safetensors', label: 'Qwen3.5 2B (bf16)' },
         ],
         captionPrompts: {
             'General (image)': defaultImageCaptionPrompt,
@@ -451,7 +451,7 @@ export const captionerTypes: CaptionOption[] = [
         recaptionLabel: 'Ground Again',
         defaults: {
             'config.process[0].caption.loras': [[], undefined],
-            'config.process[0].caption.model_name_or_path': ['ostris/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', defaultNameOrPath],
+            'config.process[0].caption.model_name_or_path': ['/poddata/ai-toolkit-models/text_encoders/ostris_caption_grounding_2B.safetensors', defaultNameOrPath],
             'config.process[0].caption.extensions': [extensionsImage, defaultExtensions],
             // a 4.5 GB bf16 file: runs as trained unless a quantization is picked
             'config.process[0].caption.quantize': [false, true],
@@ -461,7 +461,7 @@ export const captionerTypes: CaptionOption[] = [
             'config.process[0].caption.batch_size': [16, undefined],
         },
         name_or_path_options: [
-            { value: 'ostris/caption_grounding_2B/ostris_caption_grounding_2B.safetensors', label: 'Ostris Caption Grounding 2B' },
+            { value: '/poddata/ai-toolkit-models/text_encoders/ostris_caption_grounding_2B.safetensors', label: 'Ostris Caption Grounding 2B' },
         ],
         additionalSections: ['caption.batch_size'],
     },

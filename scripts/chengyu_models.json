@@ -17,6 +17,8 @@
     {"repo_id": "ostris/zimage_turbo_training_adapter", "local_dir": "loras/training_adapters", "files": ["zimage_turbo_training_adapter_v2.safetensors"]},
     {"repo_id": "ostris/krea2_turbo_training_adapter", "local_dir": "loras/training_adapters", "files": ["krea2_turbo_training_adapter_v1.safetensors"]},
     {"repo_id": "ostris/ming_image_training_adapter", "local_dir": "loras/training_adapters", "files": ["ming_image_01_design_training_adapter_v1.safetensors"]},
+    {"repo_id": "ostris/ideogram_4_training_adapter", "local_dir": "loras/training_adapters", "files": ["ideogram46_training_adapter_v1.safetensors"]},
+    {"repo_id": "ostris/caption_grounding_2B", "local_dir": "text_encoders", "files": ["ostris_caption_grounding_2B.safetensors"]},
     {"repo_id": "ostris/ideogram_4_unconditional_lora", "local_dir": "loras", "files": ["ideogram_4_unconditional_lora_r16.safetensors"]},
     {"repo_id": "ai-toolkit/melbandroformer", "local_dir": "checkpoints", "files": ["melbandroformer_vocals_kj.safetensors"]},
     {"repo_id": "m-a-p/MERT-v2-FullSong", "kind": "snapshot", "local_dir": "huggingface/m-a-p/MERT-v2-FullSong"},
