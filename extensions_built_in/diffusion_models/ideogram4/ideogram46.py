@@ -18,7 +18,7 @@ from transformers import AutoTokenizer
 from .ideogram4 import HF_TOKEN, Ideogram4Model
 from .src.checkpoints46 import (
     CONVROT_QTYPE,
-    QWEN3_VL_8B_REPO,
+    QWEN3_VL_8B_CONFIG_SOURCE,
     Ideogram46TextEncoder,
     resolve_hub_file,
     text_encoder_source,
@@ -116,11 +116,11 @@ class Ideogram46Model(Ideogram4Model):
             te_path, hf_token=HF_TOKEN, status_fn=self.print_and_status_update
         )
         self.print_and_status_update(f"Loading Qwen3-VL text encoder from {te_path}")
-        tokenizer = AutoTokenizer.from_pretrained(QWEN3_VL_8B_REPO, token=HF_TOKEN)
+        tokenizer = AutoTokenizer.from_pretrained(QWEN3_VL_8B_CONFIG_SOURCE, token=HF_TOKEN)
         text_encoder = Ideogram46TextEncoder.load_model(
             te_path,
             dtype=te_kwargs["dtype"],
-            config_path=QWEN3_VL_8B_REPO,
+            config_path=QWEN3_VL_8B_CONFIG_SOURCE,
             subfolder="",
             qtype=te_kwargs["qtype"],
             quantize_on_load=False,

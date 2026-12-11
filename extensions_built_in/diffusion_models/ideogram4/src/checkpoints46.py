@@ -31,11 +31,12 @@ from toolkit.models.v2.text_encoders.qwen3_vl import Qwen3VLModelEncoder
 
 DIFFUSERS_REPO = "ideogram-ai/Ideogram-4.6-dev"
 COMFY_REPO = "ideogram-ai/Ideogram-4.6-dev-Comfy"
+QWEN3_VL_8B_REPO = "Qwen/Qwen3-VL-8B-Instruct"
 _LOCAL_QWEN3_VL_8B_PATH = "/datasets/ComfyUI/models/prompt_generator/Qwen3-VL-8B-Instruct"
-QWEN3_VL_8B_REPO = (
+QWEN3_VL_8B_CONFIG_SOURCE = (
     _LOCAL_QWEN3_VL_8B_PATH
     if os.path.isdir(_LOCAL_QWEN3_VL_8B_PATH)
-    else "Qwen/Qwen3-VL-8B-Instruct"
+    else QWEN3_VL_8B_REPO
 )
 
 # the quantization the int8 convrot files hold
@@ -64,8 +65,8 @@ _TE_PREFIXES = (
 class Ideogram46TextEncoder(Qwen3VLModelEncoder):
     """Qwen3-VL-8B from the Comfy single file, int8 convrot or bf16."""
 
-    aitk_config_repo = QWEN3_VL_8B_REPO
-    aitk_tokenizer_repo = QWEN3_VL_8B_REPO
+    aitk_config_repo = QWEN3_VL_8B_CONFIG_SOURCE
+    aitk_tokenizer_repo = QWEN3_VL_8B_CONFIG_SOURCE
     aitk_tokenizer_subfolder = ""
 
     @classmethod
