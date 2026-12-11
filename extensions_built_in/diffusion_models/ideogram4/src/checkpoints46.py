@@ -124,15 +124,10 @@ def resolve_hub_file(
 def _is_comfy_dir(name_or_path: str) -> bool:
     if not os.path.isdir(name_or_path):
         return False
-    if any(
-        os.path.isdir(os.path.join(name_or_path, sub))
-        for sub in ("diffusion_models", "text_encoders", "vae")
-    ):
-        return True
-    # Also treat a flat directory of Comfy safetensors (without config.json/model_index.json) as Comfy layout
-    if not os.path.isfile(os.path.join(name_or_path, "model_index.json")):
-        return any(f.endswith(".safetensors") for f in os.listdir(name_or_path))
-    return False
+    # Diffusers repo directory has model_index.json
+    if os.path.isfile(os.path.join(name_or_path, "model_index.json")):
+        return False
+    return True
 
 
 def _local_comfy_file(repo_rel: str, base_dir: Optional[str] = None) -> Optional[str]:
@@ -146,6 +141,15 @@ def _local_comfy_file(repo_rel: str, base_dir: Optional[str] = None) -> Optional
         ):
             if os.path.isfile(candidate):
                 return candidate
+        # Fallback: search up to 2 levels under root for the exact filename
+        try:
+            for entry in os.scandir(root):
+                if entry.is_dir():
+                    nested = os.path.join(entry.path, basename)
+                    if os.path.isfile(nested):
+                        return nested
+        except OSError:
+            pass
     return resolve_comfy_candidates([repo_rel], repo_id=COMFY_REPO, local_only=True)
 
 
@@ -204,6 +208,8 @@ def transformer_source(
     """(comfy file, diffusers checkpoint): one of them is set."""
     if _is_file_ref(name_or_path):
         return resolve_hub_file(name_or_path, hf_token=hf_token, status_fn=status_fn), None
+    if name_or_path.startswith("/") and not os.path.exists(name_or_path):
+        raise FileNotFoundError(f"Local Ideogram 4.6 path does not exist: {name_or_path}")
     is_comfy_dir = _is_comfy_dir(name_or_path)
     if not is_comfy_dir and name_or_path not in (DIFFUSERS_REPO, COMFY_REPO):
         return None, name_or_path
