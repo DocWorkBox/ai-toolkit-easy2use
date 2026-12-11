@@ -31,8 +31,9 @@ from toolkit.models.v2.text_encoders.qwen3_vl import Qwen3VLModelEncoder
 
 DIFFUSERS_REPO = "ideogram-ai/Ideogram-4.6-dev"
 COMFY_REPO = "ideogram-ai/Ideogram-4.6-dev-Comfy"
+LOCAL_COMFY_DIR = "/model/ModelScope/ideogram-ai/ideogram-4.6-dev-Comfy"
 QWEN3_VL_8B_REPO = "Qwen/Qwen3-VL-8B-Instruct"
-_LOCAL_QWEN3_VL_8B_PATH = "/datasets/ComfyUI/models/prompt_generator/Qwen3-VL-8B-Instruct"
+_LOCAL_QWEN3_VL_8B_PATH = "/model/ModelScope/Qwen/Qwen3-VL-8B-Instruct"
 QWEN3_VL_8B_CONFIG_SOURCE = (
     _LOCAL_QWEN3_VL_8B_PATH
     if os.path.isdir(_LOCAL_QWEN3_VL_8B_PATH)
@@ -120,7 +121,21 @@ def resolve_hub_file(
     )
 
 
-def _local_comfy_file(repo_rel: str) -> Optional[str]:
+def _is_comfy_dir(name_or_path: str) -> bool:
+    if not os.path.isdir(name_or_path):
+        return False
+    return any(
+        os.path.isdir(os.path.join(name_or_path, sub))
+        for sub in ("diffusion_models", "text_encoders", "vae")
+    )
+
+
+def _local_comfy_file(repo_rel: str, base_dir: Optional[str] = None) -> Optional[str]:
+    for root in (base_dir, LOCAL_COMFY_DIR):
+        if root:
+            candidate = os.path.join(root, *repo_rel.split("/"))
+            if os.path.isfile(candidate):
+                return candidate
     return resolve_comfy_candidates([repo_rel], repo_id=COMFY_REPO, local_only=True)
 
 
@@ -149,14 +164,15 @@ def _pick_comfy_file(
     download: bool,
     hf_token: Optional[str],
     status_fn: Optional[Callable[[str], None]],
+    base_dir: Optional[str] = None,
 ) -> Optional[str]:
     """The comfy file to load, or None for the diffusers-layout source."""
     convrot_file, bf16_file = files
     if convrot8:
-        found = _local_comfy_file(convrot_file)
+        found = _local_comfy_file(convrot_file, base_dir=base_dir)
         if found is not None:
             return found
-    found = _local_comfy_file(bf16_file)
+    found = _local_comfy_file(bf16_file, base_dir=base_dir)
     if found is not None:
         return found
     if hub_cached or not download:
@@ -178,7 +194,8 @@ def transformer_source(
     """(comfy file, diffusers checkpoint): one of them is set."""
     if _is_file_ref(name_or_path):
         return resolve_hub_file(name_or_path, hf_token=hf_token, status_fn=status_fn), None
-    if name_or_path not in (DIFFUSERS_REPO, COMFY_REPO):
+    is_comfy_dir = _is_comfy_dir(name_or_path)
+    if not is_comfy_dir and name_or_path not in (DIFFUSERS_REPO, COMFY_REPO):
         return None, name_or_path
     path = _pick_comfy_file(
         COMFY_TRANSFORMER_FILES,
@@ -187,6 +204,7 @@ def transformer_source(
         download=name_or_path == COMFY_REPO,
         hf_token=hf_token,
         status_fn=status_fn,
+        base_dir=name_or_path if is_comfy_dir else None,
     )
     return path, (DIFFUSERS_REPO if path is None else None)
 
@@ -206,6 +224,7 @@ def text_encoder_source(
         download=name_or_path == COMFY_REPO or _is_file_ref(name_or_path),
         hf_token=hf_token,
         status_fn=status_fn,
+        base_dir=name_or_path if _is_comfy_dir(name_or_path) else None,
     )
 
 
@@ -215,9 +234,10 @@ def vae_source(
     status_fn: Optional[Callable[[str], None]] = None,
 ) -> Tuple[Optional[str], Optional[str]]:
     """(comfy file, diffusers checkpoint): one of them is set."""
-    if not _is_file_ref(name_or_path) and name_or_path not in (DIFFUSERS_REPO, COMFY_REPO):
+    is_comfy_dir = _is_comfy_dir(name_or_path)
+    if not is_comfy_dir and not _is_file_ref(name_or_path) and name_or_path not in (DIFFUSERS_REPO, COMFY_REPO):
         return None, name_or_path
-    found = _local_comfy_file(COMFY_VAE_FILE)
+    found = _local_comfy_file(COMFY_VAE_FILE, base_dir=name_or_path if is_comfy_dir else None)
     if found is not None:
         return found, None
     if name_or_path == DIFFUSERS_REPO or _hub_cached(
