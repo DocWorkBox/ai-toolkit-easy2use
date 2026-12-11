@@ -11,6 +11,7 @@ from toolkit.paths import TOOLKIT_ROOT
 
 
 BASE_REPO = "Qwen/Qwen3.8-27B"
+LOCAL_COMFY_DIR = "/model/ModelScope/Comfy-Org/Qwen3.8-27B"
 ASSET_FILES = (
     "config.json", "generation_config.json", "tokenizer_config.json",
     "tokenizer.json", "vocab.json", "merges.txt", "special_tokens_map.json",
@@ -63,6 +64,8 @@ def resolve_qwen38_assets(source: str, status_fn=None) -> str:
     """Reuse local assets, otherwise cache only small Hub files under project models."""
     if os.path.isdir(source):
         return source
+    if source == BASE_REPO and _has_assets(LOCAL_COMFY_DIR):
+        return LOCAL_COMFY_DIR
     validate_repo_id(source)
     relative = [os.path.basename(source)] if source == BASE_REPO else source.split("/")
     directory = os.path.join(TOOLKIT_ROOT, "models", *relative)
