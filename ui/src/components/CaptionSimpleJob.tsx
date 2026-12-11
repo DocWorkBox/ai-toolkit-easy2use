@@ -621,7 +621,8 @@ const CaptionSimpleJob: React.FC<Props> = ({ jobConfig, setJobConfig, gpuIDs, se
               />
             )}
             <Checkbox
-              label="重新打标"
+              label={selectedCaptionOption?.recaptionLabel || '重新打标'}
+              docKey={selectedCaptionOption?.recaptionLabel ? 'config.process[0].caption.ground_again' : undefined}
               checked={jobConfig.config.process[0].caption.recaption}
               onChange={value => setJobConfig(value, 'config.process[0].caption.recaption')}
             />
@@ -652,6 +653,24 @@ const CaptionSimpleJob: React.FC<Props> = ({ jobConfig, setJobConfig, gpuIDs, se
                 checked={jobConfig.config.process[0].caption.thinking || false}
                 onChange={value => setJobConfig(value, 'config.process[0].caption.thinking')}
               />
+            )}
+            {additionalSections.includes('caption.caption_grounding') && (
+              <>
+                <Checkbox
+                  label="Caption Grounding"
+                  docKey="config.process[0].caption.caption_grounding"
+                  checked={jobConfig.config.process[0].caption.caption_grounding || false}
+                  onChange={value => setJobConfig(value, 'config.process[0].caption.caption_grounding')}
+                />
+                {jobConfig.config.process[0].caption.caption_grounding && (
+                  <Checkbox
+                    label="Use Existing Caption"
+                    docKey="config.process[0].caption.use_existing_caption"
+                    checked={jobConfig.config.process[0].caption.use_existing_caption || false}
+                    onChange={value => setJobConfig(value, 'config.process[0].caption.use_existing_caption')}
+                  />
+                )}
+              </>
             )}
             {additionalSections.includes('caption.mtp') && (
               <>

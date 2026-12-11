@@ -233,15 +233,18 @@ class Ideogram4Model(BaseModel):
         text_encoder.requires_grad_(False)
         return tokenizer, text_encoder
 
+    def _transformer_config(self, state_dict: dict) -> Ideogram4Config:
+        return Ideogram4Config()
+
     def _load_transformer(self, base: str):
         dtype = self.torch_dtype
         self.print_and_status_update("Loading transformer")
 
-        transformer_config = Ideogram4Config()
         self.print_and_status_update("  - fetching transformer weights")
         state_dict = _load_component_state_dict(
             base, "transformer", "diffusion_pytorch_model"
         )
+        transformer_config = self._transformer_config(state_dict)
         self.print_and_status_update("  - dequantizing transformer weights")
         state_dict = _dequantize_fp8_state_dict(
             state_dict, dtype, self.device_torch, self.model_config.low_vram
@@ -253,15 +256,24 @@ class Ideogram4Model(BaseModel):
         del state_dict
         flush()
 
+        self._rebuild_rope(transformer)
+        return transformer
+
+    @staticmethod
+    def _rebuild_rope(transformer: Ideogram4Transformer2DModel):
         # inv_freq is a non-persistent buffer absent from the checkpoint; rebuild
         # it now that the module is off the meta device.
+        transformer_config = transformer.config
         head_dim = transformer_config.emb_dim // transformer_config.num_heads
         inv_freq = 1.0 / (
             transformer_config.rope_theta
             ** (torch.arange(0, head_dim, 2, dtype=torch.float32) / head_dim)
         )
         transformer.rotary_emb.register_buffer("inv_freq", inv_freq, persistent=False)
-        return transformer
+
+    def _post_load_transformer(self, transformer: Ideogram4Transformer2DModel):
+        # quantize + offload + placement, all driven by model_config
+        transformer.aitk_post_load(**self.component_load_kwargs("transformer"))
 
     def _load_vae(self, base: str):
         dtype = self.torch_dtype
@@ -349,8 +361,7 @@ class Ideogram4Model(BaseModel):
 
         transformer = self._load_transformer(base)
 
-        # quantize + offload + placement, all driven by model_config
-        transformer.aitk_post_load(**self.component_load_kwargs("transformer"))
+        self._post_load_transformer(transformer)
         flush()
 
         tokenizer, text_encoder = self._load_text_encoder(base)
@@ -448,7 +459,7 @@ class Ideogram4Model(BaseModel):
         if isinstance(prompt, str):
             prompt = [prompt]
 
-        if self.text_encoder.device == torch.device("cpu"):
+        if getattr(self, "_staged_sampling", None) is None and self.text_encoder.device == torch.device("cpu"):
             self.text_encoder.to(self.device_torch)
         device = self.text_encoder.device
 
@@ -500,7 +511,7 @@ class Ideogram4Model(BaseModel):
             device = self.vae_device_torch
         if dtype is None:
             dtype = self.vae_torch_dtype
-        if self.vae.device == torch.device("cpu"):
+        if getattr(self, "_staged_sampling", None) is None and self.vae.device == torch.device("cpu"):
             self.vae.to(self.vae_device_torch)
 
         if isinstance(image_list, list):
@@ -524,7 +535,7 @@ class Ideogram4Model(BaseModel):
             device = self.vae_device_torch
         if dtype is None:
             dtype = self.vae_torch_dtype
-        if self.vae.device == torch.device("cpu"):
+        if getattr(self, "_staged_sampling", None) is None and self.vae.device == torch.device("cpu"):
             self.vae.to(self.vae_device_torch)
 
         latents = latents.to(device, dtype=dtype)

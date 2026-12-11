@@ -165,10 +165,10 @@ class MossStagedSamplingTests(unittest.TestCase):
         return (model.get_prompt_embeds(config.prompt, control_images=controls),
                 model.get_prompt_embeds(config.negative_prompt, control_images=controls))
 
-    def test_all_four_moss_options_expose_existing_staging_control(self):
+    def test_all_moss_options_expose_existing_staging_control(self):
         self.assertTrue(self.moss.MossImageModel.supports_staged_sampling)
         source = (ROOT / "extensions_built_in/diffusion_models/ui.tsx").read_text(encoding="utf-8")
-        for name in ("moss_image", "moss_image:base", "moss_image:edit", "moss_image:base_edit"):
+        for name in ("moss_image", "moss_image:base", "moss_image:heal", "moss_image:edit", "moss_image:base_edit"):
             entry = next(block for block in re.split(r'\n    name: ', source) if block.startswith(f'"{name}"'))
             self.assertIn('"model.sample_staged_offloading"', entry, name)
         docs = (ROOT / "ui/src/docs.tsx").read_text(encoding="utf-8")
@@ -319,6 +319,18 @@ class MossStagedSamplingTests(unittest.TestCase):
                         self.assertEqual(model.network.multiplier, 0.75)
                         self.assertTrue(torch.equal(torch.get_rng_state(), rng))
                         self.assertEqual(len(model.caches), 4 if references and cfg != 1.0 else 2 if references else 0)
+
+    def test_heal_phase_major_matches_serial_and_restores_training_state(self):
+        original = self.model
+
+        def heal_model(**kwargs):
+            model = original(**kwargs)
+            model.model_config.name_or_path = "KBlueLeaf/MOSS-Image-heal"
+            model.model_config.model_kwargs["tokenizer_name_or_path"] = "OpenMOSS-Team/MOSS-Image-Base"
+            return model
+
+        with patch.object(self, "model", side_effect=heal_model):
+            self.test_phase_major_matches_serial_pixels_and_restores_training_state()
 
     def test_failures_in_each_phase_restore_state_and_clear_queue(self):
         for failure in ("encode", "denoise", "decode"):

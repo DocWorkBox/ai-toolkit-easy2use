@@ -51,7 +51,9 @@ from .src.assets import (
     hub_tokenizer_folder as _hub_tokenizer_folder,
 )
 from .src.checkpoints import (
+    BASE_REPO,
     COMFY_REPO,
+    HEAL_REPO,
     QWEN35_9B_REPO,
     SFT_REPO,
     VENDOR_VAE_FILE,
@@ -259,11 +261,15 @@ class MossImageModel(BaseModel):
 
     def _load_tokenizer(self):
         base = self.model_config.name_or_path
-        source = SFT_REPO
-        if os.path.isdir(os.path.join(base, "tokenizer")) or (
-            _is_hub_repo(base) and base != COMFY_REPO
-        ):
-            source = base
+        source = self.model_config.model_kwargs.get("tokenizer_name_or_path")
+        if not source:
+            source = SFT_REPO
+            if base == HEAL_REPO:
+                source = BASE_REPO
+            elif os.path.isdir(os.path.join(base, "tokenizer")) or (
+                _is_hub_repo(base) and base != COMFY_REPO
+            ):
+                source = base
         folder = os.path.join(source, "tokenizer")
         if not os.path.isdir(folder):
             folder = _hub_tokenizer_folder(source)

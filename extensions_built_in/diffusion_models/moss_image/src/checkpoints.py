@@ -40,10 +40,11 @@ from toolkit.models.v2.resolver import (
     resolve_comfy_candidates,
     resolve_comfy_file,
 )
-from toolkit.paths import MODELS_PATH
+from toolkit.paths import MODELS_PATH, TOOLKIT_ROOT
 
 SFT_REPO = "OpenMOSS-Team/MOSS-Image-SFT"
 BASE_REPO = "OpenMOSS-Team/MOSS-Image-Base"
+HEAL_REPO = "KBlueLeaf/MOSS-Image-heal"
 COMFY_REPO = "Comfy-Org/MOSS-Image"
 MOSS_COMFY_LOCAL_PATH = "/chenyudata/ComfyUI/models"
 QWEN35_9B_REPO = "Qwen/Qwen3.5-9B"
@@ -51,6 +52,12 @@ QWEN35_9B_REPO = "Qwen/Qwen3.5-9B"
 VENDOR_VAE_FILE = "vae/diffusion_pytorch_model.safetensors"
 VENDOR_TRANSFORMER_INDEX = "transformer/diffusion_pytorch_model.safetensors.index.json"
 COMFY_VAE_FILE = "vae/flux2-vae.safetensors"
+
+HEAL_TRANSFORMER_FILES = [
+    "moss_image_heal_bf16.safetensors",
+    "moss_image_heal_fp16.safetensors",
+    "moss_image_heal_int8_convrot.safetensors",
+]
 
 # variant -> (download candidates, extra local-only candidates).
 # Old _attn names remain local aliases, never obsolete Hub download targets.
@@ -139,6 +146,32 @@ def comfy_transformer_file(
     hf_token: Optional[str] = None,
     status_fn: Optional[Callable[[str], None]] = None,
 ) -> str:
+    if repo_id == HEAL_REPO:
+        # Heal ships only a DiT, in comfyui/ rather than Comfy-Org's layout.
+        # Reuse shared weights but never download into a read-only model mount.
+        project_models = os.path.join(TOOLKIT_ROOT, "models")
+        download_dir = os.path.join(project_models, HEAL_REPO)
+        ordered = sorted(
+            HEAL_TRANSFORMER_FILES, key=lambda name: comfy_precision_rank(name, qtype=qtype)
+        )
+        for filename in ordered:
+            found = resolve_comfy_file(
+                f"diffusion_models/{filename}",
+                HEAL_REPO,
+                extra_roots=[project_models, os.path.join(download_dir, "comfyui")],
+                local_only=True,
+            )
+            if found is not None:
+                return found
+        from huggingface_hub import hf_hub_download
+
+        filename = f"comfyui/{ordered[0]}"
+        if status_fn is not None:
+            status_fn(f"Downloading {filename} from {HEAL_REPO} into {download_dir}")
+        return hf_hub_download(
+            repo_id=HEAL_REPO, filename=filename, token=hf_token, local_dir=download_dir
+        )
+
     variant = REPO_VARIANT.get(repo_id)
     if variant is not None:
         repo_files, local_extra = COMFY_TRANSFORMER_FILES[variant]
