@@ -205,7 +205,7 @@ class MossImageAssetCacheTests(unittest.TestCase):
         local = self.root / "user-model"
         (local / "tokenizer").mkdir(parents=True)
         model = module.MossImageModel.__new__(module.MossImageModel)
-        model.model_config = SimpleNamespace(name_or_path=str(local))
+        model.model_config = SimpleNamespace(name_or_path=str(local), model_kwargs={})
         tokenizer = MagicMock(chat_template="template")
         tokenizer.__len__.return_value = 150000
         with patch.object(module.Qwen2Tokenizer, "from_pretrained", return_value=tokenizer) as load:
