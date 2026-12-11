@@ -2717,7 +2717,7 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
     group: "experimental",
     defaults: {
       "config.process[0].model.name_or_path": [
-        "/model/ModelScope/ideogram-ai/ideogram-4.6-dev-Comfy",
+        "/model/ModelScope/ideogram-ai/Ideogram-4.6-dev-Comfy",
         defaultNameOrPath,
       ],
       "config.process[0].model.quantize": [true, false],

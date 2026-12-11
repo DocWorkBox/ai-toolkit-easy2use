@@ -31,7 +31,7 @@ from toolkit.models.v2.text_encoders.qwen3_vl import Qwen3VLModelEncoder
 
 DIFFUSERS_REPO = "ideogram-ai/Ideogram-4.6-dev"
 COMFY_REPO = "ideogram-ai/Ideogram-4.6-dev-Comfy"
-LOCAL_COMFY_DIR = "/model/ModelScope/ideogram-ai/ideogram-4.6-dev-Comfy"
+LOCAL_COMFY_DIR = "/model/ModelScope/ideogram-ai/Ideogram-4.6-dev-Comfy"
 QWEN3_VL_8B_REPO = "Qwen/Qwen3-VL-8B-Instruct"
 _LOCAL_QWEN3_VL_8B_PATH = "/model/ModelScope/Qwen/Qwen3-VL-8B-Instruct"
 QWEN3_VL_8B_CONFIG_SOURCE = (
