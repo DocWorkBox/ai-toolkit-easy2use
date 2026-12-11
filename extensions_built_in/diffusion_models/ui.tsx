@@ -2709,7 +2709,7 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
       "config.process[0].model.quantize_te": [true, false],
       "config.process[0].model.qtype_te": ["convrot8", "qfloat8"],
       "config.process[0].model.assistant_lora_path": [
-        "ostris/ideogram_4_training_adapter/ideogram46_training_adapter_v1.safetensors",
+        "/datasets/studio/huggingface/models/ideogram_4_training_adapter/ideogram46_training_adapter_v1.safetensors",
         undefined,
       ],
       "config.process[0].train.timestep_type": ["linear", "sigmoid"],
@@ -2732,6 +2732,7 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
       "sample.multi_ctrl_imgs",
       "model.low_vram",
       "model.layer_offloading",
+      "model.sample_staged_offloading",
       "ideogram_4_prompt",
       // training adapter: live on the DiT while training, off while sampling
       "model.assistant_lora_path",

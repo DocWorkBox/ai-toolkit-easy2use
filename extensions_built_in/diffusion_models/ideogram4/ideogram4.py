@@ -473,7 +473,7 @@ class Ideogram4Model(BaseModel):
         if isinstance(prompt, str):
             prompt = [prompt]
 
-        if self.text_encoder.device == torch.device("cpu"):
+        if getattr(self, "_staged_sampling", None) is None and self.text_encoder.device == torch.device("cpu"):
             self.text_encoder.to(self.device_torch)
         device = self.text_encoder.device
 
@@ -525,7 +525,7 @@ class Ideogram4Model(BaseModel):
             device = self.vae_device_torch
         if dtype is None:
             dtype = self.vae_torch_dtype
-        if self.vae.device == torch.device("cpu"):
+        if getattr(self, "_staged_sampling", None) is None and self.vae.device == torch.device("cpu"):
             self.vae.to(self.vae_device_torch)
 
         if isinstance(image_list, list):
@@ -549,7 +549,7 @@ class Ideogram4Model(BaseModel):
             device = self.vae_device_torch
         if dtype is None:
             dtype = self.vae_torch_dtype
-        if self.vae.device == torch.device("cpu"):
+        if getattr(self, "_staged_sampling", None) is None and self.vae.device == torch.device("cpu"):
             self.vae.to(self.vae_device_torch)
 
         latents = latents.to(device, dtype=dtype)

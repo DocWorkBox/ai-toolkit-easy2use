@@ -12,6 +12,7 @@ from toolkit.config_modules import GenerateImageConfig, ModelConfig, NetworkConf
 from toolkit.lora_special import LoRASpecialNetwork
 
 from toolkit.models.v2.vae.flux2_kl import AutoEncoder, convert_diffusers_state_dict
+from toolkit.staged_sampling import call_sample_pipeline, map_sample
 from transformers import AutoTokenizer
 
 from .ideogram4 import HF_TOKEN, Ideogram4Model
@@ -48,6 +49,7 @@ class Ideogram46Model(Ideogram4Model):
     """
 
     arch = "ideogram4.6"
+    supports_staged_sampling = True
 
     def __init__(
         self,
@@ -334,6 +336,11 @@ class Ideogram46Model(Ideogram4Model):
     def get_generation_pipeline(self):
         return Ideogram46Pipeline(self)
 
+    def get_staged_sampling_extra_modules(self):
+        if getattr(self, "unconditional_lora", None) is not None:
+            return {"denoise": [self.unconditional_lora]}
+        return {}
+
     def generate_single_image(
         self,
         pipeline: Ideogram46Pipeline,
@@ -343,7 +350,7 @@ class Ideogram46Model(Ideogram4Model):
         generator: torch.Generator,
         extra: dict,
     ):
-        if self.model.device == torch.device("cpu"):
+        if getattr(self, "_staged_sampling", None) is None and self.model.device == torch.device("cpu"):
             self.model.to(self.device_torch)
 
         sc = self.get_bucket_divisibility()
@@ -363,6 +370,7 @@ class Ideogram46Model(Ideogram4Model):
 
         ref_tokens, ref_grids = None, None
         if paths:
+            self.sample_stage("vae")
             images = [
                 torch.from_numpy(
                     np.array(Image.open(path).convert("RGB"), dtype=np.float32) / 255.0
@@ -373,7 +381,9 @@ class Ideogram46Model(Ideogram4Model):
                 [images], gen_config.width * gen_config.height
             )
 
-        return pipeline(
+        result = call_sample_pipeline(
+            self,
+            pipeline,
             conditional_embeds=conditional_embeds,
             unconditional_embeds=unconditional_embeds,
             height=gen_config.height,
@@ -384,7 +394,8 @@ class Ideogram46Model(Ideogram4Model):
             generator=generator,
             ref_tokens=ref_tokens,
             ref_grids=ref_grids,
-        )[0]
+        )
+        return map_sample(result, lambda images: images[0])
 
     # ------------------------------------------------------------------
     # Training hooks

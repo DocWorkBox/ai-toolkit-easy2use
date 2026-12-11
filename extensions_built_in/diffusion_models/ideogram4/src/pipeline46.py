@@ -16,6 +16,7 @@ import torch
 import torch.nn.functional as F
 from PIL import Image
 from diffusers.utils.torch_utils import randn_tensor
+from toolkit.staged_sampling import PreparedSample
 
 from .pipeline import (
     get_ideogram4_sigmas,
@@ -93,6 +94,31 @@ class Ideogram46Pipeline:
         return self
 
     @torch.no_grad()
+    def prepare_staged_sample(self, **kwargs):
+        model = self.model
+        if kwargs.get("latents") is None:
+            pixels_per_token = model.vae_scale_factor * model.patch_size
+            gh = kwargs.get("height", 1024) // pixels_per_token
+            gw = kwargs.get("width", 1024) // pixels_per_token
+            kwargs["latents"] = randn_tensor(
+                (1, model.transformer.config.in_channels, gh, gw),
+                generator=kwargs.get("generator"),
+                dtype=torch.float32,
+            )
+        return PreparedSample(self, dict(kwargs, output_type="latent"))
+
+    def decode_staged_sample(self, latents):
+        model = self.model
+        model.sample_stage("vae")
+        images = model.decode_latents(
+            latents, device=model.vae_device_torch, dtype=model.torch_dtype
+        )
+        images = images.float().clamp(-1.0, 1.0)
+        images = ((images + 1.0) * 127.5).round().to(torch.uint8)
+        images = images.permute(0, 2, 3, 1).cpu().numpy()
+        return [Image.fromarray(arr) for arr in images]
+
+    @torch.no_grad()
     def __call__(
         self,
         conditional_embeds,
@@ -105,6 +131,7 @@ class Ideogram46Pipeline:
         generator: Optional[torch.Generator] = None,
         ref_tokens: Optional[List[Optional[torch.Tensor]]] = None,
         ref_grids: Optional[List[List[tuple[int, int]]]] = None,
+        output_type: str = "pil",
         **kwargs,
     ) -> List[Image.Image]:
         model = self.model
@@ -158,6 +185,7 @@ class Ideogram46Pipeline:
             )
         refs = dict(ref_tokens=ref_tokens, ref_grids=ref_grids) if has_refs else {}
 
+        model.sample_stage("denoise")
         for sigma, sigma_next in zip(sigmas[:-1], sigmas[1:]):
             t01 = sigma.expand(latents.shape[0])
             v = predict_velocity(
@@ -170,8 +198,6 @@ class Ideogram46Pipeline:
                 v = v_uncond + guidance_scale * (v - v_uncond)
             latents = latents + v.to(torch.float32) * (sigma_next - sigma)
 
-        images = model.decode_latents(latents, device=device, dtype=dtype)
-        images = images.float().clamp(-1.0, 1.0)
-        images = ((images + 1.0) * 127.5).round().to(torch.uint8)
-        images = images.permute(0, 2, 3, 1).cpu().numpy()
-        return [Image.fromarray(arr) for arr in images]
+        if output_type == "latent":
+            return latents
+        return self.decode_staged_sample(latents)
