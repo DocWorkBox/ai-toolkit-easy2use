@@ -38,7 +38,7 @@ const extra = {
   minimax_h3: ['minimax-h3-fl2va', ...h3], minimax_h3_ref2va: ['minimax-h3-ref2va', ...h3],
   minimax_h3_omni: ['fasth3-omni-transformer', ...h3], minimax_h3_vsa: ['fasth3-v2-transformer', ...h3],
   moss_image: moss('sft'), 'moss_image:base': moss('base'), 'moss_image:edit': moss('sft', true), 'moss_image:base_edit': moss('base', true),
-  'moss_image:heal': ['moss-image-heal', 'moss-image-base-tokenizer', 'moss-image-text-encoder', 'moss-image-vae', 'moss-image-text-config'],
+  ostris_mgit: ['mgit-tokenizer', 'mgit-siglip'], qwen4: ['qwen4-assets'],
   'ideogram4.6': ['ideogram46-transformer', 'ideogram46-text-encoder', 'ideogram46-vae', 'ideogram46-training-adapter', 'qwen3-vl-8b'],
   sensenova_u16: family('SenseNova-U1.6'),
   krea2: krea, 'krea2:turbo': krea, 'krea2:o_edit': krea, 'krea2:o_edit_turbo': krea,
@@ -85,6 +85,7 @@ for (const o of options(path.join(root,'ui/src/helpers/captionOptions.ts'), 'cap
     if (!matches.length && repoAliases[v.value]) matches = repoAliases[v.value];
     if (!matches.length && !remote) throw Error('Missing weight entry: ' + id + ' ' + v.value);
     const deps = {
+      'qwen4-w4a8':['qwen4-assets'],
       'qwen38-w4a8':['qwen38-assets'], 'qwen25-omni-checkpoint':['qwen25-omni-7b-metadata'],
       'qwen3-omni-instruct':['qwen3-omni-instruct-metadata'], 'qwen3-omni-thinking':['qwen3-omni-thinking-metadata'],
       'qwen3-omni-thinking-abliterated':['qwen3-omni-thinking-metadata'],

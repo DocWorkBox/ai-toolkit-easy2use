@@ -278,6 +278,9 @@ def _configured_models_path(root):
     configured = os.environ.get("MODELS_PATH", "").strip()
     if not configured:
         configured = _read_models_path_setting(root)
+        # Match ui/cron/paths.ts: an explicit setting beats the toolkit .env.
+        if not configured or Path(configured) == root / "models":
+            configured = _root_env_models_path(root)
     if not configured:
         return (root / "models").resolve()
 
@@ -286,6 +289,20 @@ def _configured_models_path(root):
     if not path.is_absolute():
         path = root / path
     return path.resolve()
+
+
+def _root_env_models_path(root):
+    try:
+        lines = (root / ".env").read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeError):
+        return ""
+    for line in reversed(lines):
+        match = re.match(r"^\s*(?:export\s+)?MODELS_PATH\s*=\s*(.*)$", line)
+        if match:
+            value = match[1].strip()
+            quoted = re.match(r"""^(['"])(.*)\1""", value)
+            return quoted[2] if quoted else re.split(r"\s+#", value, 1)[0].strip()
+    return ""
 
 
 def _find_loader_compatible_file(models_root, relative_path):

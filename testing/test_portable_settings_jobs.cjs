@@ -28,7 +28,6 @@ function loader(overrides = {}, globals = {}) {
       if (Object.hasOwn(overrides, name)) return overrides[name];
       if (['@/server/prisma', './prisma', '../prisma'].includes(name)) return { __esModule: true, default: db };
       if (name === '@/utils/api') return { apiClient: {} };
-      if (name === '@/server/settings') return { flushCache() {} };
       if (name === 'lucide-react') return { RefreshCw: () => null };
       let location;
       if (name.startsWith('@/')) location = path.join(ui, 'src', name.slice(2));
@@ -102,7 +101,9 @@ test('Windows paths round-trip, including spaces, Unicode, UNC and blank default
   for (const value of [String.raw`F:\Training Data\datasets`, 'F:/Training Data/datasets', String.raw`F:\训练数据\datasets`, String.raw`\\nas\share\datasets`, '']) {
     const response = await route.POST(bodyRequest({ ...defaults, DATASETS_FOLDER: value, TRAINING_FOLDER: value }));
     assert.equal(response.status, 200);
-    const saved = await (await route.GET()).json();
+    const result = await route.GET();
+    assert.equal(result.status, 200);
+    const saved = await result.json();
     assert.equal(saved.DATASETS_FOLDER, value || './datasets');
     assert.equal(saved.TRAINING_FOLDER, value || './output');
   }

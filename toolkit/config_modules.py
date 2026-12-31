@@ -385,7 +385,7 @@ class TrainConfig:
         self.content_or_style_reg: ContentOrStyleType = kwargs.get('content_or_style', 'balanced')
         self.steps: int = kwargs.get('steps', 1000)
         self.optimizer = kwargs.get('optimizer', 'adamw')
-        default_lr = 1e-4 if self.optimizer == 'singularity' else 1e-6
+        default_lr = 1e-4 if self.optimizer in ('singularity', 'pulsar') else 1e-6
         self.lr = kwargs.get('lr', default_lr)
         self.unet_lr = kwargs.get('unet_lr', self.lr)
         self.text_encoder_lr = kwargs.get('text_encoder_lr', self.lr)
@@ -436,7 +436,7 @@ class TrainConfig:
         self.do_signal_amplification = kwargs.get('do_signal_amplification', False)
         self.signal_amplification_strength = kwargs.get('signal_amplification_strength', 0.5)
 
-        self.signal_correction_noise_scale = kwargs.get('signal_correction_noise_scale', 0.05)
+        self.signal_correction_noise_scale = kwargs.get('signal_correction_noise_scale', 0.1)
         self.random_noise_shift = kwargs.get('random_noise_shift', 0.0)
         self.img_multiplier = kwargs.get('img_multiplier', 1.0)
         self.noisy_latent_multiplier = kwargs.get('noisy_latent_multiplier', 1.0)
@@ -937,6 +937,8 @@ class DatasetConfig:
         self.default_caption: str = kwargs.get('default_caption', None)
         # trigger word for just this dataset
         self.trigger_word: str = kwargs.get('trigger_word', None)
+        # stays False when the trainer later copies the global trigger word in
+        self.has_own_trigger_word: bool = bool(self.trigger_word)
         # set automatically from the train config when diff output preservation is enabled.
         # the dataset trigger word is replaced with the class in the caption for DOP embeddings
         self.diff_output_preservation: bool = kwargs.get('diff_output_preservation', False)

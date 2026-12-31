@@ -225,7 +225,7 @@ def resolve_component_file(
         if found is not None:
             return found
 
-    if len(splits) < 3:
+    if len(splits) < 3 or path.startswith(("./", "../")) or os.path.isabs(path):
         raise FileNotFoundError(
             f"{component} not found: {path}. Must be a local file or "
             "'org/repo/filename.safetensors' to download from the Hugging Face Hub."

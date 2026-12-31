@@ -51,6 +51,43 @@ def test_model_filters_match_trainer_and_caption_variants(tmp_path):
     assert filters["caption/RemoteAPICaptioner"]["remote"]
 
 
+def test_portable_1193_training_and_caption_paths():
+    catalog = _catalog()
+    rows = {m["id"]: m for m in catalog["models"]}
+    filters = {f["id"]: set(f["models"]) for f in catalog["filters"]}
+    for arch, caption, weight, required in (
+        ("qwen4", "Qwen4Captioner", "qwen4-w4a8", {"qwen4-w4a8", "qwen4-assets"}),
+        ("muse_glimmer", "MuseGlimmerCaptioner", "muse-glimmer-w4a8", {"muse-glimmer-w4a8"}),
+    ):
+        assert filters[arch] == required
+        assert required in [ids for name, ids in filters.items() if name.startswith("caption/" + caption)]
+        path = rows[weight]["path"]
+        assert path.startswith("./models/text_encoders/")
+        assert path in _model_ui() and path in _read("ui/src/helpers/captionOptions.ts")
+        assert path in _read(f"extensions_built_in/llm_models/{arch}.py")
+    assert "tokenizer-compat/chat_template.jinja" in rows["qwen4-assets"]["required_all"]
+    assert filters["ostris_mgit"] == {"mgit-checkpoint", "mgit-tokenizer", "mgit-siglip"}
+    assert "moss_image:heal" not in filters and "moss-image-heal" not in rows
+
+
+def test_model_scan_respects_root_env_and_overrides(monkeypatch, tmp_path):
+    from manager.models import _configured_models_path
+    import sqlite3
+
+    monkeypatch.delenv("MODELS_PATH", raising=False)
+    (tmp_path / ".env").write_text('export MODELS_PATH="./models parent" # default\n', encoding="utf-8")
+    assert _configured_models_path(tmp_path) == tmp_path / "models parent"
+    with sqlite3.connect(tmp_path / "aitk_db.db") as db:
+        db.execute("CREATE TABLE Settings(key TEXT, value TEXT)")
+        db.execute("INSERT INTO Settings VALUES('MODELS_PATH', ?)", (str(tmp_path / "models"),))
+    assert _configured_models_path(tmp_path) == tmp_path / "models parent"
+    with sqlite3.connect(tmp_path / "aitk_db.db") as db:
+        db.execute("UPDATE Settings SET value = 'my-models'")
+    assert _configured_models_path(tmp_path) == tmp_path / "my-models"
+    monkeypatch.setenv("MODELS_PATH", "other")
+    assert _configured_models_path(tmp_path) == tmp_path / "other"
+
+
 def test_catalog_uses_local_paths_and_official_download_links():
     catalog = _catalog()
 
@@ -393,7 +430,6 @@ def test_comfy_weight_models_use_repo_default_to_resolve_configured_models_path(
         "black-forest-labs/flux-3-image-klein-base",
         "OpenMOSS-Team/MOSS-Image-SFT",
         "OpenMOSS-Team/MOSS-Image-Base",
-        "KBlueLeaf/MOSS-Image-heal",
         "ideogram-ai/Ideogram-4.6-dev",
         "ostris/ideogram_4_training_adapter/ideogram46_training_adapter_v1.safetensors",
         "Comfy-Org/SenseNova-U1",
@@ -809,9 +845,9 @@ def test_flux3_catalog_tracks_current_loader_filenames():
 
 def test_moss_catalog_keeps_weights_and_small_assets_in_loader_locations():
     entries = {item["id"]: item for item in _catalog()["models"] if item["id"].startswith("moss-image-")}
-    assert len(entries) == 9
+    assert len(entries) == 8
     assert {item["family"] for item in entries.values()} == {"MOSS-Image"}
-    for name in ("sft", "base", "heal", "text-encoder", "vae"):
+    for name in ("sft", "base", "text-encoder", "vae"):
         assert entries["moss-image-" + name]["root"] == "configured_models"
     assert entries["moss-image-vae"]["path"] == "vae/flux2-vae.safetensors"
     for variant in ("sft", "base"):
@@ -862,7 +898,7 @@ def test_moss_scan_accepts_current_and_legacy_names_and_groups_assets(tmp_path, 
     from manager.models import scan_models
 
     entries = {item["id"]: item for item in _catalog()["models"] if item["id"].startswith("moss-image-")}
-    assert len(entries) == 9
+    assert len(entries) == 8
     external = tmp_path / "comfy/models"
     monkeypatch.setenv("MODELS_PATH", str(external))
     for entry in entries.values():
@@ -873,7 +909,6 @@ def test_moss_scan_accepts_current_and_legacy_names_and_groups_assets(tmp_path, 
                 path.write_text("{}", encoding="utf-8")
     for relative in ("diffusion_models/moss_image_base_int8_convrot.safetensors",
                      "diffusion_models/moss_image_sft_int8_convrot.safetensors",
-                     "diffusion_models/moss_image_heal_int8_convrot.safetensors",
                      "text_encoders/qwen3.5_9b_int8_convrot.safetensors", "vae/flux2-vae.safetensors"):
         path = external / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -889,7 +924,7 @@ def test_moss_scan_accepts_current_and_legacy_names_and_groups_assets(tmp_path, 
     selected = [item for item in report["models"] if item["id"] in entries]
     assert all(item["status"] == "ready" for item in selected)
     positions = [report["models"].index(item) for item in selected]
-    assert positions == list(range(positions[0], positions[0] + 9))
+    assert positions == list(range(positions[0], positions[0] + len(entries)))
 
 
 def test_model_scanner_detects_lfs_pointer_as_incomplete(tmp_path):

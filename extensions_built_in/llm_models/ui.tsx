@@ -220,4 +220,132 @@ export const AI_TOOLKIT_UI_MODELS: ModelArch[] = [
       </div>
     ),
   },
+  {
+    name: "qwen4",
+    label: "Qwen4 35B-A3B",
+    group: "llm",
+    defaults: {
+      // default updates when [selected, unselected] in the UI
+      "config.process[0].model.name_or_path": [
+        "./models/text_encoders/qwen4_35b_a3b_w4a8.safetensors",
+        defaultNameOrPath,
+      ],
+      "config.process[0].model.quantize": [true, false],
+      "config.process[0].model.quantize_te": [false, false],
+      "config.process[0].model.low_vram": [false, false],
+      // the file is already W4A8 (int4 codebook weights and expert banks, int8 activations)
+      "config.process[0].model.qtype": ["convrotw4a8", "qfloat8"],
+      "config.process[0].train.unload_text_encoder": [false, false],
+      "config.process[0].train.noise_scheduler": ["flowmatch", "flowmatch"],
+      "config.process[0].train.batch_size": [1, 1],
+      "config.process[0].sample": [
+        defaultQwen25OmniSampleConfig,
+        defaultSampleConfig,
+      ],
+      // media is encoded on the GPU per step; the cache is optional
+      "config.process[0].datasets[x].cache_latents_to_disk": [false, true],
+      "config.process[0].datasets[x].resolution": [[1024], [512, 768, 1024]],
+      // the caption is the training target; a blank one trains nothing
+      "config.process[0].datasets[x].caption_dropout_rate": [0, 0.05],
+      "config.process[0].model.model_kwargs": [
+        { instruction: "Describe this in detail." },
+        {},
+      ],
+    },
+    disableSections: [
+      "network.conv",
+      "trigger_word",
+      "train.diff_output_preservation",
+      "train.blank_prompt_preservation",
+      "train.unload_text_encoder",
+      "slider",
+    ],
+    additionalSections: [
+      "model.model_kwargs.instruction",
+      "sample.ctrl_img",
+      "datasets.num_frames",
+    ],
+    modelNotes: (
+      <div className="space-y-2">
+        <p>
+          Qwen4 35B-A3B 是混合专家视觉语言模型，总参数量为 35B，每个 token 约激活 3B 参数。
+          每个图片或视频文件旁的同名打标文件就是模型要学习生成的文本。帧数大于 1 时才使用视频，只读取画面，不读取音频。
+        </p>
+        <p>
+          默认使用约 43 GB 的 ComfyUI 格式 W4A8 权重（4 位码本权重和专家参数，8 位激活值）。
+          权重路径为 <code>./models/text_encoders/qwen4_35b_a3b_w4a8.safetensors</code>。
+          生成时使用 MTP 推测解码和 CUDA 图，<code>model_kwargs.mtp_depth</code> 默认为 2。
+        </p>
+        <p>
+          <code>model_kwargs.instruction</code> 是每个训练样本的用户指令，使用训练好的 LoRA 打标时请保持一致。
+          思考模式（<code>model_kwargs.enable_thinking</code>）默认关闭。批大小为 1，
+          LoRA 仅训练文本网络的投影层，路由专家参数保持冻结。<code>loss/ce</code> 表示打标文本的下一个 token 预测交叉熵。
+        </p>
+      </div>
+    ),
+  },
+  {
+    name: "muse_glimmer",
+    label: "Muse Glimmer 1.5 30B",
+    group: "llm",
+    defaults: {
+      // default updates when [selected, unselected] in the UI
+      "config.process[0].model.name_or_path": [
+        "./models/text_encoders/muse_glimmer_1.5_30b_w4a8.safetensors",
+        defaultNameOrPath,
+      ],
+      "config.process[0].model.quantize": [true, false],
+      "config.process[0].model.quantize_te": [false, false],
+      "config.process[0].model.low_vram": [false, false],
+      // the default file is W4A8 (int4 codebook weights, int8 activations); requesting it keeps the layers as-is
+      "config.process[0].model.qtype": ["convrotw4a8", "qfloat8"],
+      "config.process[0].train.unload_text_encoder": [false, false],
+      "config.process[0].train.noise_scheduler": ["flowmatch", "flowmatch"],
+      "config.process[0].train.batch_size": [1, 1],
+      "config.process[0].sample": [
+        defaultQwen25OmniSampleConfig,
+        defaultSampleConfig,
+      ],
+      // media is encoded on the GPU per step; the cache is optional
+      "config.process[0].datasets[x].cache_latents_to_disk": [false, true],
+      "config.process[0].datasets[x].resolution": [[1024], [512, 768, 1024]],
+      // the caption is the training target; a blank one trains nothing
+      "config.process[0].datasets[x].caption_dropout_rate": [0, 0.05],
+      "config.process[0].model.model_kwargs": [
+        { instruction: "Describe this in detail." },
+        {},
+      ],
+    },
+    disableSections: [
+      "network.conv",
+      "trigger_word",
+      "train.diff_output_preservation",
+      "train.blank_prompt_preservation",
+      "train.unload_text_encoder",
+      "slider",
+    ],
+    additionalSections: [
+      "model.model_kwargs.instruction",
+      "sample.ctrl_img",
+      "datasets.num_frames",
+    ],
+    modelNotes: (
+      <div className="space-y-2">
+        <p>
+          Muse Glimmer 1.5 30B 根据图片或视频生成文本。每个媒体文件旁的同名打标文件就是模型要学习生成的文本。
+          帧数大于 1 时才使用视频，每秒提取 2 帧，不读取音频。
+        </p>
+        <p>
+          默认使用约 20 GB 的 W4A8 单文件权重（4 位码本权重，8 位激活值），兼容 ComfyUI。
+          采样时使用内置的 DFlash 草稿模型进行推测解码，并使用 CUDA 图。
+          <code>model_kwargs.mtp_depth</code> 控制每步预测的候选 token 数，默认为 7。
+        </p>
+        <p>
+          <code>model_kwargs.instruction</code> 是每个训练样本的用户指令，使用训练好的 LoRA 打标时请保持一致。
+          思考模式（<code>model_kwargs.enable_thinking</code>）默认关闭。批大小为 1，LoRA 只训练文本网络。
+          <code>loss/ce</code> 表示打标文本的下一个 token 预测交叉熵。
+        </p>
+      </div>
+    ),
+  },
 ];

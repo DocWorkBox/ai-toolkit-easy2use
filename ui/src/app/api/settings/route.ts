@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/server/prisma';
 import { normalizeTrainingSetting, normalizeDatasetsSetting, defaultModelsFolder } from '@/paths';
-import { flushCache } from '@/server/settings';
+import { flushCache, getDefaultModelsPath } from '@/server/settings';
 import { settingsError } from '@/server/settingsError';
 
 export async function GET() {
@@ -16,9 +16,8 @@ export async function GET() {
     // MODELS_PATH from the env file always takes precedence over the setting
     if (process.env.MODELS_PATH && process.env.MODELS_PATH.trim() !== '') {
       settingsObject.MODELS_PATH = process.env.MODELS_PATH;
-    } else if (!settingsObject.MODELS_PATH || settingsObject.MODELS_PATH === '') {
-      // if MODELS_PATH is not set, use default
-      settingsObject.MODELS_PATH = defaultModelsFolder;
+    } else if (!settingsObject.MODELS_PATH || settingsObject.MODELS_PATH === defaultModelsFolder) {
+      settingsObject.MODELS_PATH = await getDefaultModelsPath();
     }
     return NextResponse.json(settingsObject);
   } catch (error) {

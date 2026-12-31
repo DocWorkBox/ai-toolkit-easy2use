@@ -1,7 +1,15 @@
 import path from 'path';
 import prisma from '@/server/prisma';
-import { defaultDatasetsFolder, defaultDataRoot, resolveDatasetsRoot } from '@/paths';
-import { defaultTrainFolder, resolveTrainingRoot } from '@/paths';
+import {
+  defaultDatasetsFolder,
+  defaultDataRoot,
+  defaultModelsFolder,
+  defaultTrainFolder,
+  resolveDatasetsRoot,
+  resolveTrainingRoot,
+  TOOLKIT_ROOT,
+} from '@/paths';
+import { getRootEnvModelsPath } from '../../cron/rootModelsPath';
 import NodeCache from 'node-cache';
 
 const myCache = new NodeCache();
@@ -91,10 +99,12 @@ export const getDataRoot = async () => {
   return dataRoot;
 };
 
-// MODELS_PATH: env wins, then the setting, then <toolkit>/models
+export const getDefaultModelsPath = async () => (await getRootEnvModelsPath(TOOLKIT_ROOT)) || defaultModelsFolder;
+
+// Match the job launcher: process env, custom setting, root .env, then the platform default.
 export const getModelsPath = async () => {
   if (process.env.MODELS_PATH && process.env.MODELS_PATH.trim() !== '') return process.env.MODELS_PATH;
   const row = await prisma.settings.findFirst({ where: { key: 'MODELS_PATH' } });
-  if (row?.value && row.value !== '') return row.value;
-  return path.join(process.cwd(), '..', 'models');
+  if (row?.value && row.value !== defaultModelsFolder) return row.value;
+  return getDefaultModelsPath();
 };
