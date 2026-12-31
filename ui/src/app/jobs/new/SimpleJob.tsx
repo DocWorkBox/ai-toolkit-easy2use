@@ -777,6 +777,7 @@ export default function SimpleJob({
                     { value: 'automagicexperiment', label: 'Automagic Experiment' },
                     { value: 'singularity', label: 'Singularity' },
                     { value: 'singularity_group', label: 'Singularity (group LR)' },
+                    { value: 'pulsar', label: 'Pulsar' },
                     { value: 'adamconvrot', label: 'AdamConvRot' },
                     { value: 'prodigyopt', label: 'Prodigy' },
                     { value: 'prodigy8bit', label: 'Prodigy8Bit' },

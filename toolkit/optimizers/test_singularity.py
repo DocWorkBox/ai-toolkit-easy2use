@@ -58,6 +58,9 @@ def test_train_config_uses_singularity_lr_default_only_when_lr_is_omitted():
 
     assert TrainConfig(optimizer="singularity").lr == 1e-4
     assert TrainConfig(optimizer="singularity", lr=1e-6).lr == 1e-6
+    assert TrainConfig(optimizer="singularity_group").lr == 1e-6
+    assert TrainConfig(optimizer="pulsar").lr == 1e-4
+    assert TrainConfig(optimizer="pulsar", lr=3e-5).lr == 3e-5
     assert TrainConfig().lr == 1e-6
 
 
