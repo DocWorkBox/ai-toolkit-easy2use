@@ -30,6 +30,10 @@ const docs: { [key: string]: ConfigDoc } = {
         <code>{'[trigger]'}</code>，系统会自动替换为你的触发词。
         <br />
         <br />
+        可为每个数据集单独设置触发词，优先于全局触发词。对于正则化数据集，全局触发词只替换已有的{' '}
+        <code>{'[trigger]'}</code> 占位符。要自动添加触发词，请在该数据集上单独设置。
+        <br />
+        <br />
         触发词不会自动加到测试提示词中，请手动添加或同样使用{' '}
         <code>{'[trigger]'}</code> 作为占位符。
       </>
@@ -205,6 +209,20 @@ const docs: { [key: string]: ConfigDoc } = {
     description: (
       <>
         选择损失函数（MSE/MAE/Wavelet/Stepped Recovery），影响训练优化目标与收敛特性。
+      </>
+    ),
+  },
+  'datasets.trigger_word': {
+    title: '数据集触发词',
+    description: (
+      <>
+        只对当前数据集生效，留空时沿用输入框提示的全局触发词。单独设置后，打标中的{' '}
+        <code>{'[trigger]'}</code> 会替换为该词。如果打标中没有这个词，系统会将它添加到开头，不再追加全局触发词。
+        训练多个角色或概念时，可以为每个数据集指定不同的触发词。
+        <br />
+        <br />
+        正则化数据集也会自动添加在此处设置的触发词。如果留空，全局触发词只替换已有的占位符。
+        采样提示词中的 <code>{'[trigger]'}</code> 只代表全局触发词，要使用数据集触发词请直接写出该词。
       </>
     ),
   },
@@ -468,6 +486,30 @@ const docs: { [key: string]: ConfigDoc } = {
       </>
     ),
   },
+  'train.do_signal_correction_noise': {
+    title: '信号校正噪声',
+    description: (
+      <>
+        训练时，系统先从噪声中减去一小部分目标图像的潜变量，再将噪声加入图像。
+        这样会削弱输入中已有的图像信号，让模型在还原图像时更多地依靠自身预测。
+        <br />
+        <br />
+        校正强度随时间步调整，在纯噪声时降为零，避免反转输入信号。默认强度为 0.1，
+        过高可能导致颜色过饱和或训练不稳定。
+      </>
+    ),
+  },
+  'train.gradient_checkpointing': {
+    title: '梯度检查点',
+    description: (
+      <>
+        默认开启。前向传播时只保留部分中间结果，反向传播时重新计算其余结果，以减少训练的显存占用。
+        <br />
+        <br />
+        重新计算会增加每步耗时。显存充足时可以关闭以提高训练速度；如果显存不足，请保持开启。
+      </>
+    ),
+  },
   'dataset.num_repeats': {
     title: '重复次数',
     description: (
@@ -537,7 +579,7 @@ const docs: { [key: string]: ConfigDoc } = {
       <>
         打标丢弃率表示每个训练步骤中，图片打标被丢弃（替换为空打标）的概率。例如设为 0.05，约有 5% 的训练步骤会丢弃打标。
         这样可以让模型学习训练概念时不过度依赖打标，并保留无提示词生成能力。设置了触发词时，丢弃打标后仍会保留触发词，
-        使模型继续将样本与触发词关联。正则化图片或未设置触发词的图片会使用完全空白的打标。
+        使模型继续将样本与触发词关联。未设置触发词的图片，以及未单独设置触发词的正则化图片，丢弃打标后使用空白文本。
         <br />
         <br />
         缓存文本嵌入时也支持打标丢弃。系统会在正常嵌入之外，将丢弃后的打标嵌入（空白或仅触发词）一并缓存到磁盘，
@@ -551,11 +593,11 @@ const docs: { [key: string]: ConfigDoc } = {
   },
   'config.process[0].caption.mtp': {
     title: 'MTP 推测解码',
-    description: <>使用 Qwen3.8 的多 token 预测草稿头先生成候选 token，再由模型验证，以减少逐 token 解码的开销。关闭后采用普通解码。</>,
+    description: <>使用模型的多 token 预测头或 DFlash 草稿模型先生成候选 token，再由模型验证，以减少逐 token 解码的开销。关闭后采用普通解码。</>,
   },
   'config.process[0].caption.mtp_depth': {
     title: 'MTP 草稿深度',
-    description: <>每次推测解码的草稿深度，默认 3。更深的草稿可能减少验证轮数，但也增加计算开销，实际速度取决于候选 token 的接受率。</>,
+    description: <>每步预测的候选 token 数。Qwen3.5 和 Qwen3.8 默认 3，Qwen4 默认 2，Muse Glimmer 默认 7。更深的草稿可能减少验证轮数，但也增加计算开销，实际速度取决于候选 token 的接受率。</>,
   },
   'config.process[0].caption.cuda_graph': {
     title: 'CUDA 图解码',

@@ -85,6 +85,7 @@ const discoveredDefaults = {
   fibo2: 'Comfy-Org/Fibo-2.0',
   ernie_image: '/chenyudata/Other/ERNIE-Image',
   ideogram4: '/chenyudata/Other/ideogram-4-fp8',
+  'ideogram4.6': '/chenyudata/Other/Ideogram-4.6-dev',
   krea2: '/chenyudata/Other/Krea-2-Raw',
   'krea2:turbo': '/chenyudata/Other/Krea-2-Turbo',
   'krea2:o_edit': '/chenyudata/Other/Krea-2-Raw',
@@ -93,6 +94,8 @@ const discoveredDefaults = {
   boogu_image_edit: '/chenyudata/Other/Boogu-Image-0.1-Edit',
 };
 const missingDefaults = {
+  sensenova_u16: 'Comfy-Org/SenseNova-U1',
+  ostris_mgit: 'ostris/ostris_mgit_preview',
   minimax_h3_image: '/poddata/ai-toolkit-models',
   p_h3_image: '/poddata/ai-toolkit-models',
   minimax_h3_omni: '/poddata/ai-toolkit-models',
@@ -107,14 +110,15 @@ const missingDefaults = {
   mageflow_edit: 'microsoft/Mage-Flow-Edit-Base',
 };
 
-for (const [name, expected] of Object.entries({ ...oldDefaults, ...discoveredDefaults, ...missingDefaults })) {
+const expectedDefaults = { ...oldDefaults, ...discoveredDefaults, ...missingDefaults };
+for (const [name, expected] of Object.entries(expectedDefaults)) {
   test(`${name} uses the verified chengyu source or official fallback`, () => {
     assert.equal(diffusion.get(name)?.get('config.process[0].model.name_or_path'), expected);
   });
 }
 
 test('current plugin architecture and auxiliary repo defaults are retained', () => {
-  assert.equal(diffusion.size, 64);
+  assert.deepEqual([...diffusion.keys()].sort(), Object.keys(expectedDefaults).sort());
   assert.equal(diffusion.has('flex2'), false);
   for (const name of ['zeta_chroma', 'zimage:deturbo']) {
     assert.equal(diffusion.get(name).get('config.process[0].model.extras_name_or_path'), 'Tongyi-MAI/Z-Image-Turbo');

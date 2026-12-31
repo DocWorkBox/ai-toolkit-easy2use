@@ -1,5 +1,6 @@
 import path from 'path';
 import prisma from './prisma';
+import { getRootEnvModelsPath } from './rootModelsPath';
 
 export const TOOLKIT_ROOT = path.resolve('@', '..', '..');
 export const defaultTrainFolder = path.join(TOOLKIT_ROOT, 'output');
@@ -43,6 +44,7 @@ export const getHFToken = async () => {
 };
 
 export const getModelsPath = async () => {
+  if (process.env.MODELS_PATH?.trim()) return process.env.MODELS_PATH;
   const key = 'MODELS_PATH';
   let row = await prisma.settings.findFirst({
     where: {
@@ -53,5 +55,6 @@ export const getModelsPath = async () => {
   if (row?.value && row.value !== '' && row.value !== defaultModelsFolder && row.value !== legacyDefaultModelsFolder) {
     modelsPath = row.value;
   }
-  return modelsPath;
+  // Leave the override empty when neither source is set so Python uses its platform default.
+  return modelsPath || getRootEnvModelsPath(TOOLKIT_ROOT);
 };
