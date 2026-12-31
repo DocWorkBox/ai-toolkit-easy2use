@@ -76,14 +76,14 @@ class Singularity(torch.optim.Optimizer):
 
         self.fused = fused
         self._hook_handles = []
-        for group in self.param_groups:
+        for group_idx, group in enumerate(self.param_groups):
             for p in group["params"]:
                 if not p.requires_grad:
                     continue
                 if self.fused:
                     self._hook_handles.append(
                         p.register_post_accumulate_grad_hook(
-                            self._make_backward_hook(group)
+                            self._make_backward_hook(group_idx)
                         )
                     )
                 elif group["stochastic_accumulation"] and p.dtype != torch.float32:
@@ -157,9 +157,10 @@ class Singularity(torch.optim.Optimizer):
 
         return _hook
 
-    def _make_backward_hook(self, group):
+    def _make_backward_hook(self, group_idx):
         def _hook(p: torch.Tensor):
-            self._update_param(p, group)
+            # PyTorch replaces the group dictionaries when loading a checkpoint.
+            self._update_param(p, self.param_groups[group_idx])
 
         return _hook
 
@@ -194,12 +195,9 @@ class Singularity(torch.optim.Optimizer):
             return lr_t.view(lr_t.shape[0], *([1] * (p.dim() - 1)))
         return lr_t
 
-    @torch.no_grad()
-    def _update_param(self, p: torch.Tensor, group: dict) -> None:
-        if p.grad is None:
-            return
+    def _prepare_update(self, p: torch.Tensor, group: dict):
         if p.grad.is_sparse:
-            raise RuntimeError("Singularity does not support sparse gradients.")
+            raise RuntimeError(f"{type(self).__name__} does not support sparse gradients.")
 
         state = self.state[p]
         if len(state) == 0:
@@ -235,7 +233,15 @@ class Singularity(torch.optim.Optimizer):
 
         update.div_((self._rms(update) / group["clip_threshold"]).clamp_(min=1.0))
         update.clamp_(-group["clip_threshold"], group["clip_threshold"])
+        return grad, update, reduce_dims
 
+    @torch.no_grad()
+    def _update_param(self, p: torch.Tensor, group: dict) -> None:
+        if p.grad is None:
+            return
+        _, update, reduce_dims = self._prepare_update(p, group)
+        state = self.state[p]
+        eps = group["eps"]
         lr_t = state["lr"]
         lr_b = self._row_view(lr_t, p)
         prev_update = state["prev_update"].to(torch.float32)
@@ -263,7 +269,12 @@ class Singularity(torch.optim.Optimizer):
 
         state["prev_update"].copy_(update.to(state["prev_update"].dtype))
         state["step"] += 1
+        self._apply_update(p, group, update, lr_b, reduce_dims)
 
+    def _apply_update(self, p, group, update, lr_b, reduce_dims):
+        """Apply the update in place and return the per-row limit factors, if enabled."""
+        eps = group["eps"]
+        scale = None
         p_fp32 = p if p.dtype == torch.float32 else p.to(torch.float32)
         if group["weight_decay"] != 0.0:
             update.add_(p_fp32, alpha=group["weight_decay"])
@@ -290,6 +301,7 @@ class Singularity(torch.optim.Optimizer):
             self._stochastic_copy_(p, new_p_fp32)
 
         p.grad = None
+        return scale
 
     @torch.no_grad()
     def step(self, closure=None):
@@ -327,6 +339,8 @@ class Singularity(torch.optim.Optimizer):
         return sum(lrs) / len(lrs) if lrs else float(self.defaults["lr"])
 
     def load_state_dict(self, state_dict):
+        if any(st and "prev_update" not in st for st in state_dict["state"].values()):
+            raise ValueError("Incompatible optimizer checkpoint: expected Singularity state")
         super().load_state_dict(state_dict)
         for group in self.param_groups:
             for k, v in self.defaults.items():

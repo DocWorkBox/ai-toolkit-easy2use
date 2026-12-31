@@ -385,7 +385,7 @@ class TrainConfig:
         self.content_or_style_reg: ContentOrStyleType = kwargs.get('content_or_style', 'balanced')
         self.steps: int = kwargs.get('steps', 1000)
         self.optimizer = kwargs.get('optimizer', 'adamw')
-        default_lr = 1e-4 if self.optimizer == 'singularity' else 1e-6
+        default_lr = 1e-4 if self.optimizer in ('singularity', 'pulsar') else 1e-6
         self.lr = kwargs.get('lr', default_lr)
         self.unet_lr = kwargs.get('unet_lr', self.lr)
         self.text_encoder_lr = kwargs.get('text_encoder_lr', self.lr)
