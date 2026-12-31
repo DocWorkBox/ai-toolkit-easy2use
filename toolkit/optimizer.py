@@ -109,6 +109,9 @@ def get_optimizer(
     elif lower_type == 'automagic4':
         from toolkit.optimizers.automagic4 import Automagic4
         optimizer = Automagic4(params, lr=float(learning_rate), **optimizer_params)
+    elif lower_type == 'automagic5':
+        from toolkit.optimizers.automagic5 import Automagic5
+        optimizer = Automagic5(params, lr=float(learning_rate), **optimizer_params)
     elif lower_type == 'singularity':
         from toolkit.optimizers.singularity import Singularity
         optimizer = Singularity(params, lr=float(learning_rate), **optimizer_params)

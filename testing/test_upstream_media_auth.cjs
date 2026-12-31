@@ -68,13 +68,25 @@ async function main() {
   delete env.AI_TOOLKIT_AUTH;
   assert.equal(cron.isReadAuthorized(cronRequest('/file')), true);
   assert.equal((await middleware(request('/api/img/photo'))).status, 200);
+  const write = request('/api/img/caption', 'POST');
+  write.headers.set('host', 'localhost:8675');
+  write.headers.set('origin', 'https://other.example');
+  assert.equal((await middleware(write)).status, 403);
+  write.headers.set('origin', 'http://localhost:8675');
+  assert.equal((await middleware(write)).status, 200);
+  write.headers.set('sec-fetch-site', 'cross-site');
+  assert.equal((await middleware(write)).status, 403);
+  write.headers.set('sec-fetch-site', 'same-origin');
+  assert.equal((await middleware(write)).status, 200);
 
   const writes = [], deletes = [];
   const datasets = path.resolve(root, 'datasets'), training = path.resolve(root, 'output');
   const imports = {
     'next/server': { NextResponse: Response },
     '@/server/settings': { getDatasetsRoot: async () => datasets, getTrainingFolder: async () => training },
+    '@/helpers/groundedCaption': load('ui/src/helpers/groundedCaption.ts'),
     fs: { promises: {
+      readFile: async () => { throw Object.assign(new Error('Not found'), { code: 'ENOENT' }); },
       access: async () => {}, writeFile: async (...args) => writes.push(args),
       unlink: async value => deletes.push(value),
     } },
@@ -99,7 +111,7 @@ async function main() {
   assert.equal((await remove(body({ imgPath: image }))).status, 200);
   assert.equal(deletes[0], image);
   assert.equal((await remove(body({ imgPath: path.join(training, 'job', 'sample.png') }))).status, 200);
-  console.log('PASS: rolling key parity/expiry, media reads, authenticated API writes, caption/delete containment, txt/json captions');
+  console.log('PASS: rolling key parity/expiry, media reads, authenticated and same-origin writes, caption/delete containment, txt/json captions');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -82,14 +82,15 @@ class Compshare119ModelPathTests(unittest.TestCase):
         ph3 = source("extensions_built_in/diffusion_models/minimax_h3/p_h3_image.py")
         self.assertIn('PH3_ORIGINAL_REPO = "PrunaAI/P-H3-Image"', ph3)
         self.assertIn("resolve_ph3_assets(PH3_ORIGINAL_REPO", ph3)
-        for path in (
-            "extensions_built_in/diffusion_models/minimax_h3/src/ph3_assets.py",
-            "extensions_built_in/llm_models/src/qwen38_assets.py",
-        ):
-            text = source(path)
-            self.assertIn("TOOLKIT_ROOT", text)
-            self.assertNotIn("/model/ModelScope/", text)
-            self.assertNotIn("/model/HuggingFace/", text)
+        ph3_assets = source("extensions_built_in/diffusion_models/minimax_h3/src/ph3_assets.py")
+        self.assertIn("TOOLKIT_ROOT", ph3_assets)
+        self.assertNotIn("/model/ModelScope/", ph3_assets)
+        self.assertNotIn("/model/HuggingFace/", ph3_assets)
+
+        qwen_assets = source("extensions_built_in/llm_models/src/qwen38_assets.py")
+        bundle = QWEN38_CHECKPOINT.split("/text_encoders/")[0]
+        self.assertIn(f'LOCAL_COMFY_DIR = "{bundle}"', qwen_assets)
+        self.assertIn('directory = os.path.join(TOOLKIT_ROOT, "models", *relative)', qwen_assets)
 
 
 if __name__ == "__main__":
