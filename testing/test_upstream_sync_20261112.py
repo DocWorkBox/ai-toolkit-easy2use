@@ -125,7 +125,7 @@ def test_h3_image_keeps_model_name_localized_notes_and_opt_in_staging():
     assert '"Comfy-Org/MiniMax-H3-Image"' in entry
     assert "minimax_h3_image_training_adapter_v1.safetensors" in entry
     assert '"config.process[0].model.sample_staged_offloading": [true' not in entry
-    assert source("version.py").strip() == 'VERSION = "1.19.2"'
+    assert source("version.py").strip() == 'VERSION = "1.19.3"'
 
 
 def test_h3_image_inherits_project_adapter_cache_and_h3_vae_stage_group():
