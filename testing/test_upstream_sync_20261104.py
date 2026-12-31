@@ -46,13 +46,13 @@ def test_conflicts_are_resolved_and_fork_version_is_preserved():
         assert ">>>>>>>" not in text, path
         if path.endswith(".py"):
             ast.parse(text)
-    assert source("version.py").strip() == 'VERSION = "1.19.1"'
+    assert source("version.py").strip() == 'VERSION = "1.19.2"'
 
 
 def test_new_optimizer_does_not_replace_custom_optimizers():
     backend = source("toolkit/optimizer.py")
     form = source("ui/src/app/jobs/new/SimpleJob.tsx")
-    for name in ("automagic3", "automagic4", "automagicexperiment", "singularity", "singularity_group", "adamconvrot"):
+    for name in ("automagic3", "automagic4", "automagic5", "automagicexperiment", "singularity", "singularity_group", "adamconvrot"):
         assert f"'{name}'" in backend
         assert f"value: '{name}'" in form
 

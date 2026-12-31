@@ -6,7 +6,7 @@ import {
   defaultModelsFolder,
   legacyDefaultModelsFolder,
 } from '@/paths';
-import { flushCache } from '@/server/settings';
+import { flushCache, getDefaultModelsPath } from '@/server/settings';
 
 export async function GET() {
   try {
@@ -28,11 +28,10 @@ export async function GET() {
       settingsObject.MODELS_PATH = process.env.MODELS_PATH;
     } else if (
       !settingsObject.MODELS_PATH ||
-      settingsObject.MODELS_PATH === '' ||
+      settingsObject.MODELS_PATH === defaultModelsFolder ||
       settingsObject.MODELS_PATH === legacyDefaultModelsFolder
     ) {
-      // if MODELS_PATH is not set, use default
-      settingsObject.MODELS_PATH = defaultModelsFolder;
+      settingsObject.MODELS_PATH = await getDefaultModelsPath();
     }
     return NextResponse.json(settingsObject);
   } catch (error) {

@@ -770,7 +770,10 @@ export default function SimpleJob({
                     { value: 'automagic', label: 'Automagic' },
                     { value: 'automagic2', label: 'Automagic v2' },
                     { value: 'automagic3', label: 'Automagic v3' },
-                    { value: 'automagic4', label: 'Automagic v4' },
+                    { value: 'automagic5', label: 'Automagic v5' },
+                    ...(jobConfig.config.process[0].train.optimizer === 'automagic4'
+                      ? [{ value: 'automagic4', label: 'Automagic v4' }]
+                      : []),
                     { value: 'automagicexperiment', label: 'Automagic Experiment' },
                     { value: 'singularity', label: 'Singularity' },
                     { value: 'singularity_group', label: 'Singularity (group LR)' },
@@ -1191,54 +1194,97 @@ export default function SimpleJob({
           </Card>
         </div>
         <div>
-          <Card title="高级设置" collapsible>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div>
-                <Checkbox
-                  label="差分引导"
-                  docKey={'train.do_differential_guidance'}
-                  className="pt-1"
-                  checked={jobConfig.config.process[0].train.do_differential_guidance || false}
-                  onChange={value => {
-                    let newValue = value == false ? undefined : value;
-                    setJobConfig(newValue, 'config.process[0].train.do_differential_guidance');
-                    if (!newValue) {
-                      setJobConfig(undefined, 'config.process[0].train.differential_guidance_scale');
-                    } else if (
-                      jobConfig.config.process[0].train.differential_guidance_scale === undefined ||
-                      jobConfig.config.process[0].train.differential_guidance_scale === null
-                    ) {
-                      // set default differential guidance scale to 3.0
-                      setJobConfig(3.0, 'config.process[0].train.differential_guidance_scale');
-                    }
-                  }}
-                />
-                {jobConfig.config.process[0].train.differential_guidance_scale && (
-                  <>
+          {!isLlmModel && (
+            <Card title="高级设置" collapsible>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div>
+                  <Checkbox
+                    label="差分引导"
+                    docKey={'train.do_differential_guidance'}
+                    className="pt-1"
+                    checked={jobConfig.config.process[0].train.do_differential_guidance || false}
+                    onChange={value => {
+                      let newValue = value == false ? undefined : value;
+                      setJobConfig(newValue, 'config.process[0].train.do_differential_guidance');
+                      if (!newValue) {
+                        setJobConfig(undefined, 'config.process[0].train.differential_guidance_scale');
+                      } else if (
+                        jobConfig.config.process[0].train.differential_guidance_scale === undefined ||
+                        jobConfig.config.process[0].train.differential_guidance_scale === null
+                      ) {
+                        // set default differential guidance scale to 3.0
+                        setJobConfig(3.0, 'config.process[0].train.differential_guidance_scale');
+                      }
+                    }}
+                  />
+                  {jobConfig.config.process[0].train.differential_guidance_scale && (
+                    <>
+                      <NumberInput
+                        label="差分引导强度"
+                        className="pt-2"
+                        value={(jobConfig.config.process[0].train.differential_guidance_scale as number) || 3.0}
+                        onChange={value => setJobConfig(value, 'config.process[0].train.differential_guidance_scale')}
+                        placeholder="例如 3.0"
+                        min={0}
+                      />
+                    </>
+                  )}
+                </div>
+                <div>
+                  <Checkbox
+                    label="信号校正噪声"
+                    docKey={'train.do_signal_correction_noise'}
+                    className="pt-1"
+                    checked={jobConfig.config.process[0].train.do_signal_correction_noise || false}
+                    onChange={value => {
+                      let newValue = value == false ? undefined : value;
+                      setJobConfig(newValue, 'config.process[0].train.do_signal_correction_noise');
+                      if (!newValue) {
+                        setJobConfig(undefined, 'config.process[0].train.signal_correction_noise_scale');
+                      } else if (
+                        jobConfig.config.process[0].train.signal_correction_noise_scale === undefined ||
+                        jobConfig.config.process[0].train.signal_correction_noise_scale === null
+                      ) {
+                        setJobConfig(0.1, 'config.process[0].train.signal_correction_noise_scale');
+                      }
+                    }}
+                  />
+                  {jobConfig.config.process[0].train.do_signal_correction_noise && (
                     <NumberInput
-                      label="差分引导强度"
+                      label="信号校正噪声强度"
                       className="pt-2"
-                      value={(jobConfig.config.process[0].train.differential_guidance_scale as number) || 3.0}
-                      onChange={value => setJobConfig(value, 'config.process[0].train.differential_guidance_scale')}
-                      placeholder="eg. 3.0"
+                      value={jobConfig.config.process[0].train.signal_correction_noise_scale ?? 0.1}
+                      onChange={value => setJobConfig(value, 'config.process[0].train.signal_correction_noise_scale')}
+                      placeholder="例如 0.1"
                       min={0}
                     />
-                  </>
-                )}
+                  )}
+                </div>
+                <div>
+                  <Checkbox
+                    label="合并数据集 Bucket"
+                    docKey={'train.pool_datasets'}
+                    className="pt-1"
+                    checked={jobConfig.config.process[0].train.pool_datasets || false}
+                    onChange={value => {
+                      setJobConfig(value ? true : undefined, 'config.process[0].train.pool_datasets');
+                    }}
+                  />
+                </div>
+                <div>
+                  <Checkbox
+                    label="梯度检查点"
+                    docKey={'train.gradient_checkpointing'}
+                    className="pt-1"
+                    checked={jobConfig.config.process[0].train.gradient_checkpointing ?? true}
+                    onChange={value => {
+                      setJobConfig(value, 'config.process[0].train.gradient_checkpointing');
+                    }}
+                  />
+                </div>
               </div>
-              <div>
-                <Checkbox
-                  label="合并数据集 Bucket"
-                  docKey={'train.pool_datasets'}
-                  className="pt-1"
-                  checked={jobConfig.config.process[0].train.pool_datasets || false}
-                  onChange={value => {
-                    setJobConfig(value ? true : undefined, 'config.process[0].train.pool_datasets');
-                  }}
-                />
-              </div>
-            </div>
-          </Card>
+            </Card>
+          )}
         </div>
         <div>
           <Card title="数据集">
@@ -1366,6 +1412,21 @@ export default function SimpleJob({
                       />
                     </div>
                     <div>
+                      {disableSections.includes('trigger_word') ? null : (
+                        <TextInput
+                          label="数据集触发词"
+                          className="pb-2"
+                          docKey="datasets.trigger_word"
+                          value={dataset.trigger_word || ''}
+                          onChange={value =>
+                            setJobConfig(
+                              value.trim() === '' ? undefined : value,
+                              `config.process[0].datasets[${i}].trigger_word`,
+                            )
+                          }
+                          placeholder={jobConfig.config.process[0].trigger_word || ''}
+                        />
+                      )}
                       <TextInput
                         label="默认触发词"
                         value={dataset.default_caption}
