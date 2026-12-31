@@ -1084,6 +1084,10 @@ class BaseSDTrainProcess(BaseTrainProcess):
             with self.timer('prepare_prompt'):
                 prompts = batch.get_caption_list()
                 is_reg_list = batch.get_is_reg_list()
+                # already falls back to the global trigger word when the dataset has none
+                trigger_list = [
+                    (file_item.trigger_word, file_item.add_trigger_if_missing) for file_item in batch.file_items
+                ]
 
                 is_any_reg = any([is_reg for is_reg in is_reg_list])
 
@@ -1095,13 +1099,15 @@ class BaseSDTrainProcess(BaseTrainProcess):
                     # double batch and add short captions to the end
                     prompts = prompts + batch.get_caption_short_list()
                     is_reg_list = is_reg_list + is_reg_list
+                    trigger_list = trigger_list + trigger_list
                 if self.model_config.refiner_name_or_path is not None and self.train_config.train_unet:
                     prompts = prompts + prompts
                     is_reg_list = is_reg_list + is_reg_list
+                    trigger_list = trigger_list + trigger_list
 
                 conditioned_prompts = []
 
-                for prompt, is_reg in zip(prompts, is_reg_list):
+                for prompt, is_reg, (trigger_word, add_trigger) in zip(prompts, is_reg_list, trigger_list):
 
                     # make sure the embedding is in the prompts
                     if self.embedding is not None:
@@ -1118,12 +1124,12 @@ class BaseSDTrainProcess(BaseTrainProcess):
                             add_if_not_present=not is_reg,
                         )
 
-                    # make sure trigger is in the prompts if not a regularization run
-                    if self.trigger_word is not None:
+                    # make sure trigger is in the prompts. regs only get one set on their own dataset
+                    if trigger_word is not None:
                         prompt = self.sd.inject_trigger_into_prompt(
                             prompt,
-                            trigger=self.trigger_word,
-                            add_if_not_present=not is_reg,
+                            trigger=trigger_word,
+                            add_if_not_present=add_trigger,
                         )
 
                     if not is_reg and self.train_config.prompt_saturation_chance > 0.0:
@@ -2752,6 +2758,13 @@ class BaseSDTrainProcess(BaseTrainProcess):
                         )
                     else:
                         learning_rate = optimizer.param_groups[0]['lr']
+
+                    if hasattr(optimizer, 'get_additional_logs'):
+                        opt_logs = optimizer.get_additional_logs()
+                        if opt_logs:
+                            if self.additional_logs is None:
+                                self.additional_logs = {}
+                            self.additional_logs.update(opt_logs)
 
                     prog_bar_string = f"lr: {learning_rate:.1e}"
                     for key, value in loss_dict.items():

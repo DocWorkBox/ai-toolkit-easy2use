@@ -47,7 +47,7 @@ class Qwen38LoadIntegrationTests(unittest.TestCase):
         weights = "/readonly/text_encoders/qwen3.8_27b_w4a8.safetensors"
         checkpoint = Mock(return_value=weights)
         backend = ModuleType("extensions_built_in.llm_models.src.qwen38_load")
-        backend.load_qwen38 = Mock(return_value=(Mock(), True))
+        backend.load_qwen38 = Mock(return_value=(Mock(mtp=None), True))
         backend.dequantize_vision_tower = Mock()
         namespace = {
             "__package__": "extensions_built_in.llm_models", "os": os,
@@ -65,7 +65,8 @@ class Qwen38LoadIntegrationTests(unittest.TestCase):
                 backend.load_qwen38.reset_mock()
                 fake = SimpleNamespace(
                     torch_dtype="bf16", device_torch="cuda", vision_bf16=False, cuda_graph=True,
-                    _config_source=lambda: REPO, _build_template=Mock(),
+                    model_label="Qwen3.8", mtp_draft_vocab=0,
+                    _config_source=lambda ckpt=None: REPO, _build_template=Mock(),
                     print_and_status_update=Mock(), model_config=SimpleNamespace(
                         name_or_path=source, extras_name_or_path=None, quantize=True,
                         qtype="convrotw4a8", layer_offloading=False,

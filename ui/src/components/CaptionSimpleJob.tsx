@@ -101,6 +101,7 @@ const restoreStoredCaptionApiSettings = (setJobConfig: (value: any, key?: string
 const CaptionSimpleJob: React.FC<Props> = ({ jobConfig, setJobConfig, gpuIDs, setGpuIDs, gpuList, showGPUSelect }) => {
   const selectedCaptionOption = captionerTypes.find(option => option.name === jobConfig.config.process[0].type);
   const additionalSections = selectedCaptionOption?.additionalSections || [];
+  const defaultDraftDepth = selectedCaptionOption?.defaults?.['config.process[0].caption.mtp_depth']?.[0] ?? 3;
   const [loraModalOpen, setLoraModalOpen] = useState(false);
   const loras: CaptionLora[] = jobConfig.config.process[0].caption.loras || [];
   const setLoras = (next: CaptionLora[]) => setJobConfig(next, 'config.process[0].caption.loras');
@@ -685,14 +686,16 @@ const CaptionSimpleJob: React.FC<Props> = ({ jobConfig, setJobConfig, gpuIDs, se
                     <SelectInput
                       label="MTP 草稿深度"
                       docKey="config.process[0].caption.mtp_depth"
-                      value={`${jobConfig.config.process[0].caption.mtp_depth ?? 3}`}
+                      value={`${jobConfig.config.process[0].caption.mtp_depth ?? defaultDraftDepth}`}
                       onChange={value => {
                         const intVal = parseInt(value);
                         if (!isNaN(intVal)) {
                           setJobConfig(intVal, 'config.process[0].caption.mtp_depth');
                         }
                       }}
-                      options={mtpDepthOptions}
+                      options={(selectedCaptionOption?.mtpDepthOptions ?? mtpDepthOptions).map(option =>
+                        option.value === String(defaultDraftDepth) ? { ...option, label: `${option.label}（默认）` } : option,
+                      )}
                     />
                   </div>
                 )}
