@@ -119,6 +119,9 @@ def get_optimizer(
         from toolkit.optimizers.singularity import Singularity
         optimizer_params.setdefault("lr_granularity", "group")
         optimizer = Singularity(params, lr=float(learning_rate), **optimizer_params)
+    elif lower_type == 'pulsar':
+        from toolkit.optimizers.pulsar import Pulsar
+        optimizer = Pulsar(params, lr=float(learning_rate), **optimizer_params)
     elif lower_type == 'automagicexperiment':
         from toolkit.optimizers.automagicEXPERIMENT import AutomagicEXPERIMENT
         optimizer = AutomagicEXPERIMENT(params, lr=float(learning_rate), **optimizer_params)

@@ -169,6 +169,10 @@ const docs: { [key: string]: ConfigDoc } = {
     description: (
       <>
         选择参数更新算法，如 AdamW8Bit 或 Adafactor。不同优化器对显存与稳定性影响不同。
+        <br />
+        <br />
+        Pulsar 为每个参数张量独立调整学习率。它根据最近多步的更新方向判断是否加速，
+        并限制每行权重的更新幅度。触发限幅的行越多，学习率上调越慢。可从 1e-4 开始对比。
       </>
     ),
   },
